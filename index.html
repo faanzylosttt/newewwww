@@ -2,1276 +2,632 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Zyanox Studio — Link in Bio</title>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>⚽ Pro Football Predictor</title>
+<script src="https://cdn.tailwindcss.com"></script>
 <style>
-  /* ============ BASE ============ */
-  *{ box-sizing:border-box; margin:0; padding:0; }
-  :root{
-    --ink:#2c2c3a;
-    --ink-soft:rgba(44,44,58,0.55);
-    --ink-faint:rgba(44,44,58,0.28);
-    --paper:#fdfbf5;
-    --accent:#7c5cff;
-    --accent-2:#e84393;
-    --accent-3:#00b894;
-    --ok:#0f8a6e;
-    --warn:#e6a817;
-    --err:#d63031;
-    --ease:cubic-bezier(.34,1.56,.64,1);
-    --ease-smooth:cubic-bezier(.4,0,.2,1);
-  }
-  html{ scroll-behavior:smooth; }
-  body{
-    font-family:'Patrick Hand', sans-serif;
-    color:var(--ink);
-    min-height:100vh;
-    padding:40px 16px 60px;
-    display:flex; justify-content:center;
-    overflow-x:hidden;
-    background-color:var(--paper);
-    background-image:
-      radial-gradient(circle, rgba(44,44,58,0.08) 1px, transparent 1.4px),
-      radial-gradient(circle at 15% 15%, rgba(168,237,234,0.55), transparent 42%),
-      radial-gradient(circle at 85% 10%, rgba(254,214,227,0.55), transparent 42%),
-      radial-gradient(circle at 50% 95%, rgba(195,190,240,0.55), transparent 48%),
-      radial-gradient(circle at 92% 82%, rgba(255,234,167,0.5), transparent 42%);
-    background-size:24px 24px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
-    background-attachment:fixed;
-  }
-  @media (prefers-reduced-motion: reduce){
-    *, *::before, *::after{
-      animation-duration:.01ms !important;
-      animation-iteration-count:1 !important;
-      transition-duration:.01ms !important;
-    }
-  }
-
-  /* ============ FLOATING DOODLES ============ */
-  .doodle{
-    position:fixed; pointer-events:none; z-index:0; opacity:.55;
-    will-change:transform;
-  }
-  .doodle svg{ width:100%; height:auto; overflow:visible; }
-  .doodle.f1{ animation:float 8s ease-in-out infinite; }
-  .doodle.f2{ animation:float 10s ease-in-out infinite reverse; }
-  .doodle.f3{ animation:float 12s ease-in-out infinite; animation-delay:-3s; }
-  .doodle.f4{ animation:float 9s ease-in-out infinite reverse; animation-delay:-2s; }
-  .doodle.f5{ animation:float 11s ease-in-out infinite; animation-delay:-4s; }
-  @keyframes float{
-    0%,100%{ transform:translateY(0) rotate(var(--rot,0deg)); }
-    50%{ transform:translateY(-14px) rotate(calc(var(--rot,0deg) + 4deg)); }
-  }
-
-  /* ============ LAYOUT ============ */
-  .container{ position:relative; z-index:1; width:100%; max-width:520px; }
-
-  /* ============ HAND-DRAWN GLASS ============ */
-  .glass{
-    position:relative;
-    background:rgba(255,255,255,0.45);
-    backdrop-filter:blur(16px) saturate(155%);
-    -webkit-backdrop-filter:blur(16px) saturate(155%);
-    border:2px solid var(--ink);
-    border-radius:255px 15px 225px 15px / 15px 225px 15px 255px;
-    box-shadow:4px 5px 0 rgba(44,44,58,0.18);
-    overflow:hidden;
-  }
-  .glass::before{
-    content:''; position:absolute; inset:3px 2px 2px 3px;
-    border:1.5px solid rgba(44,44,58,0.35);
-    border-radius:225px 15px 255px 15px / 15px 255px 15px 225px;
-    pointer-events:none; z-index:2;
-  }
-  .glass > *{ position:relative; z-index:1; }
-
-  /* Shine sweep */
-  .shine::after{
-    content:''; position:absolute; top:0; left:-60%;
-    width:45%; height:100%;
-    background:linear-gradient(100deg,
-      transparent 0%,
-      rgba(255,255,255,0.85) 50%,
-      transparent 100%);
-    transform:skewX(-18deg);
-    transition:left .65s var(--ease-smooth);
-    pointer-events:none; z-index:3;
-  }
-  .shine:hover::after{ left:120%; }
-
-  /* ============ HEADER ============ */
-  header.card{
-    padding:32px 24px 28px; text-align:center;
-    margin-bottom:22px; transform:rotate(-0.5deg);
-    animation:popIn .6s var(--ease) both;
-  }
-  @keyframes popIn{
-    from{ opacity:0; transform:rotate(-0.5deg) scale(.92) translateY(12px); }
-    to{ opacity:1; transform:rotate(-0.5deg) scale(1) translateY(0); }
-  }
-  .avatar{
-    width:104px; height:104px; margin:0 auto 14px;
-    display:flex; align-items:center; justify-content:center;
-    font-family:'Caveat', cursive; font-size:56px; font-weight:700;
-    color:var(--ink); background:rgba(255,255,255,0.7);
-    border:2.5px solid var(--ink);
-    border-radius:50% 45% 52% 48% / 48% 52% 45% 50%;
-    box-shadow:3px 3px 0 rgba(44,44,58,0.22);
-    position:relative; transform:rotate(2deg);
-    animation:avatarWiggle 4s ease-in-out infinite;
-  }
-  .avatar::after{
-    content:''; position:absolute; inset:6px;
-    border:1.5px dashed rgba(44,44,58,0.45);
-    border-radius:50% 45% 52% 48% / 48% 52% 45% 50%;
-    animation:spin 22s linear infinite;
-  }
-  @keyframes avatarWiggle{
-    0%,100%{ transform:rotate(2deg) translateY(0); }
-    50%{ transform:rotate(-2deg) translateY(-3px); }
-  }
-  @keyframes spin{ to{ transform:rotate(360deg); } }
-
-  h1{ font-family:'Caveat', cursive; font-size:46px; font-weight:700; line-height:1; }
-  .tagline{ font-size:16px; color:var(--ink-soft); margin-top:6px; }
-  .underline{ display:block; margin:12px auto 0; width:150px; opacity:.8; }
-  .underline path{
-    stroke-dasharray:200; stroke-dashoffset:200;
-    animation:drawLine 1.2s var(--ease-smooth) .3s forwards;
-  }
-  .underline path:nth-child(2){ animation-delay:.55s; }
-  @keyframes drawLine{ to{ stroke-dashoffset:0; } }
-
-  /* ============ LINK ITEMS ============ */
-  .link-item{
-    display:flex; align-items:center; gap:14px;
-    padding:14px 18px; margin-bottom:14px;
-    text-decoration:none; color:var(--ink); font-size:17px;
-    cursor:pointer; position:relative;
-    opacity:0; transform:translateY(20px) rotate(0deg);
-    animation:slideIn .55s var(--ease) forwards;
-    transition:transform .2s var(--ease-smooth),
-               box-shadow .2s var(--ease-smooth),
-               background .2s;
-  }
-  @keyframes slideIn{
-    to{ opacity:1; transform:translateY(0) rotate(var(--rot,0deg)); }
-  }
-  .link-item:nth-child(odd){ --rot:-0.5deg; }
-  .link-item:nth-child(even){ --rot:0.4deg; }
-  .link-item:hover{
-    transform:translateY(-4px) rotate(0deg) scale(1.025) !important;
-    box-shadow:7px 9px 0 rgba(44,44,58,0.22);
-    background:rgba(255,255,255,0.65);
-  }
-  .link-item:active{ transform:scale(.97) !important; }
-
-  /* Ripple */
-  .ripple{
-    position:absolute; border-radius:50%;
-    background:rgba(124,92,255,0.35);
-    transform:scale(0); pointer-events:none;
-    animation:rippleAnim .6s ease-out forwards;
-    z-index:0;
-  }
-  @keyframes rippleAnim{
-    to{ transform:scale(4); opacity:0; }
-  }
-
-  .link-icon{
-    width:46px; height:46px; flex:0 0 46px;
-    display:flex; align-items:center; justify-content:center;
-    font-family:'Caveat', cursive; font-size:24px; font-weight:700;
-    background:rgba(255,255,255,0.8);
-    border:1.5px solid var(--ink);
-    border-radius:40% 60% 55% 45% / 55% 45% 60% 40%;
-    transform:rotate(-3deg);
-    box-shadow:2px 2px 0 rgba(44,44,58,0.15);
-    overflow:hidden;
-    transition:transform .25s var(--ease);
-  }
-  .link-item:hover .link-icon{ transform:rotate(6deg) scale(1.08); }
-  .link-icon img{
-    width:100%; height:100%; object-fit:cover; display:block;
-    border-radius:inherit;
-  }
-  .link-text{ flex:1; font-weight:500; line-height:1.2; min-width:0; }
-  .link-text .title{
-    display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-  }
-  .link-text small{
-    display:block; font-size:12px; color:var(--ink-soft);
-    margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-  }
-  .click-badge{
-    font-size:12px; font-weight:600;
-    background:rgba(124,92,255,0.15); color:var(--accent);
-    padding:4px 10px;
-    border-radius:16px 6px 18px 8px / 8px 18px 6px 16px;
-    border:1.5px solid var(--accent); white-space:nowrap;
-    transition:transform .25s var(--ease);
-  }
-  .link-item:hover .click-badge{ transform:scale(1.1) rotate(-4deg); }
-
-  .empty-state{
-    text-align:center; padding:44px 20px; color:var(--ink-soft);
-    font-family:'Caveat', cursive; font-size:26px;
-    animation:popIn .5s var(--ease) both;
-  }
-
-  /* ============ FOOTER ============ */
-  .footer{ text-align:center; margin-top:26px; font-size:13px; color:var(--ink-soft); }
-  .btn{
-    cursor:pointer; font-family:'Patrick Hand', sans-serif;
-    font-size:15px; padding:9px 20px;
-    background:rgba(255,255,255,0.7); color:var(--ink);
-    border:2px solid var(--ink);
-    border-radius:20px 8px 22px 10px / 10px 22px 8px 20px;
-    box-shadow:3px 3px 0 rgba(44,44,58,0.22);
-    transition:transform .12s, box-shadow .12s, background .18s;
-    display:inline-flex; align-items:center; gap:7px;
-    position:relative; overflow:hidden;
-  }
-  .btn svg{ width:16px; height:16px; flex-shrink:0; }
-  .btn:hover{ transform:translate(-2px,-2px); box-shadow:5px 5px 0 rgba(44,44,58,0.28); background:#fff; }
-  .btn:active{ transform:translate(1px,1px); box-shadow:1px 1px 0 rgba(44,44,58,0.28); }
-  .btn.solid{ background:var(--accent); color:#fff; border-color:var(--accent); }
-  .btn.solid:hover{ background:#6c4ce8; }
-  .btn.danger{ color:var(--err); border-color:var(--err); }
-  .btn.mini{ padding:5px 10px; font-size:13px; }
-  .btn.mini svg{ width:13px; height:13px; }
-  .btn:disabled{ opacity:.45; cursor:not-allowed; transform:none; }
-
-  /* ============ STATUS BAR ============ */
-  .status-bar{
-    text-align:center; font-size:12px; color:var(--ink-soft);
-    padding:7px 14px; margin-bottom:14px;
-    border-radius:14px 6px 16px 8px / 8px 16px 6px 14px;
-    border:1.5px dashed var(--ink-faint);
-    opacity:0; transform:translateY(-6px);
-    transition:opacity .28s, transform .28s, border-color .28s, color .28s;
-    pointer-events:none;
-  }
-  .status-bar.show{ opacity:1; transform:translateY(0); }
-  .status-bar.ok{ color:var(--ok); border-color:var(--ok); }
-  .status-bar.err{ color:var(--err); border-color:var(--err); }
-  .status-bar.busy{ color:var(--accent); border-color:var(--accent); }
-  .status-bar.busy::before{
-    content:''; display:inline-block;
-    width:10px; height:10px; margin-right:6px;
-    border:1.5px solid var(--accent); border-top-color:transparent;
-    border-radius:50%; animation:spin .7s linear infinite;
-    vertical-align:-1px;
-  }
-
-  .mode-info{
-    display:inline-flex; align-items:center; gap:5px;
-    margin-top:12px; font-size:11px; color:var(--ink-soft);
-    padding:3px 11px;
-    border:1px dashed var(--ink-faint);
-    border-radius:12px 4px 14px 6px / 6px 14px 4px 12px;
-    transition:color .25s, border-color .25s;
-  }
-  .mode-info svg{ width:13px; height:13px; }
-  .mode-info.cloud{ color:var(--ok); border-color:var(--ok); }
-  .mode-info.local{ color:var(--warn); border-color:var(--warn); }
-
-  /* ============ MODAL ============ */
-  .overlay{
-    position:fixed; inset:0;
-    background:rgba(30,30,50,0.35);
-    backdrop-filter:blur(6px);
-    display:flex; align-items:center; justify-content:center;
-    padding:16px; z-index:100;
-    opacity:0; pointer-events:none;
-    transition:opacity .3s var(--ease-smooth);
-  }
-  .overlay.open{ opacity:1; pointer-events:auto; }
-  .modal{
-    width:100%; max-width:540px; max-height:88vh; overflow-y:auto;
-    padding:26px; position:relative;
-    background:rgba(255,255,255,0.72);
-    backdrop-filter:blur(22px) saturate(155%);
-    -webkit-backdrop-filter:blur(22px) saturate(155%);
-    border:2px solid var(--ink);
-    border-radius:255px 15px 225px 15px / 15px 225px 15px 255px;
-    box-shadow:8px 10px 0 rgba(44,44,58,0.22);
-    transform:scale(.9) translateY(20px);
-    transition:transform .35s var(--ease);
-  }
-  .overlay.open .modal{ transform:scale(1) translateY(0); }
-  .modal::before{
-    content:''; position:absolute; inset:4px 3px 3px 4px;
-    border:1.5px solid rgba(44,44,58,0.3);
-    border-radius:225px 15px 255px 15px / 15px 255px 15px 225px;
-    pointer-events:none; z-index:0;
-  }
-  .modal > *{ position:relative; z-index:1; }
-  .modal::-webkit-scrollbar{ width:8px; }
-  .modal::-webkit-scrollbar-track{ background:transparent; }
-  .modal::-webkit-scrollbar-thumb{
-    background:rgba(44,44,58,.25); border-radius:10px;
-  }
-
-  .modal h2{
-    font-family:'Caveat', cursive; font-size:36px; font-weight:700;
-    margin-bottom:2px; display:flex; align-items:center; gap:8px;
-  }
-  .modal h2 svg{ width:28px; height:28px; }
-  .modal .sub{ font-size:13px; color:var(--ink-soft); margin-bottom:20px; }
-
-  .stats{ display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-bottom:20px; }
-  .stat{
-    padding:16px 12px;
-    border-radius:18px 6px 20px 8px / 8px 20px 6px 18px;
-    background:rgba(255,255,255,0.68);
-    border:1.5px dashed var(--accent);
-    text-align:center;
-    transition:transform .25s var(--ease), box-shadow .25s;
-  }
-  .stat:hover{ transform:translateY(-3px); box-shadow:3px 4px 0 rgba(124,92,255,0.22); }
-  .stat b{
-    display:block; font-size:34px; font-family:'Caveat', cursive;
-    color:var(--accent); line-height:1;
-  }
-  .stat span{ font-size:12px; color:var(--ink-soft); }
-
-  .form-row{ margin-bottom:12px; }
-  .form-row label{
-    display:block; font-size:12px; font-weight:600;
-    color:var(--ink-soft); margin-bottom:5px;
-  }
-  .form-row input[type=text],
-  .form-row input[type=url]{
-    width:100%; padding:11px 14px;
-    border-radius:18px 6px 20px 8px / 8px 20px 6px 18px;
-    border:1.5px solid rgba(44,44,58,0.5);
-    background:rgba(255,255,255,0.85);
-    font-family:'Patrick Hand', sans-serif; font-size:15px;
-    outline:none; transition:.15s; color:var(--ink);
-  }
-  .form-row input:focus{
-    border-color:var(--accent);
-    box-shadow:2px 2px 0 rgba(124,92,255,0.3);
-  }
-
-  /* Upload area */
-  .upload-zone{
-    display:flex; align-items:center; gap:14px;
-    padding:12px;
-    border-radius:18px 6px 20px 8px / 8px 20px 6px 18px;
-    border:1.5px dashed var(--ink-faint);
-    background:rgba(255,255,255,0.5);
-    transition:border-color .25s, background .25s;
-  }
-  .upload-zone:hover{ border-color:var(--accent); background:rgba(255,255,255,0.75); }
-  .upload-preview{
-    width:52px; height:52px; flex:0 0 52px;
-    border-radius:40% 60% 55% 45% / 55% 45% 60% 40%;
-    border:1.5px solid var(--ink);
-    background:rgba(255,255,255,0.8);
-    display:flex; align-items:center; justify-content:center;
-    font-family:'Caveat', cursive; font-size:28px; font-weight:700;
-    overflow:hidden; transform:rotate(-3deg);
-  }
-  .upload-preview img{ width:100%; height:100%; object-fit:cover; }
-  .upload-actions{ flex:1; display:flex; flex-direction:column; gap:6px; }
-  .upload-actions .btn.mini{ align-self:flex-start; }
-  .upload-hint{ font-size:11px; color:var(--ink-soft); }
-
-  .form-actions{ display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; }
-
-  /* Admin list */
-  .admin-list{ margin-top:20px; }
-  .admin-item{
-    display:flex; align-items:center; gap:10px;
-    padding:9px 12px;
-    border-radius:16px 6px 18px 8px / 8px 18px 6px 16px;
-    background:rgba(255,255,255,0.65);
-    border:1.5px solid rgba(44,44,58,0.35);
-    margin-bottom:8px; font-size:14px;
-    opacity:0; transform:translateX(-12px);
-    animation:itemIn .35s var(--ease) forwards;
-  }
-  @keyframes itemIn{ to{ opacity:1; transform:translateX(0); } }
-  .admin-item-icon{
-    width:30px; height:30px; flex:0 0 30px;
-    border-radius:40% 60% 55% 45% / 55% 45% 60% 40%;
-    border:1.2px solid var(--ink);
-    background:rgba(255,255,255,0.8);
-    display:flex; align-items:center; justify-content:center;
-    font-family:'Caveat', cursive; font-size:16px; font-weight:700;
-    overflow:hidden; transform:rotate(-3deg);
-  }
-  .admin-item-icon img{ width:100%; height:100%; object-fit:cover; }
-  .admin-item-name{ flex:1; word-break:break-all; line-height:1.3; }
-  .admin-item-name small{ display:block; color:var(--ink-soft); font-size:11px; }
-  .admin-item .click-badge{ font-size:10px; padding:2px 8px; }
-  .icon-btn{
-    background:none; border:none; cursor:pointer;
-    padding:4px 6px; border-radius:6px;
-    color:var(--ink); display:flex; align-items:center; justify-content:center;
-    transition:background .18s, color .18s, transform .15s;
-  }
-  .icon-btn svg{ width:15px; height:15px; }
-  .icon-btn:hover{ background:rgba(124,92,255,0.15); color:var(--accent); transform:scale(1.15); }
-  .icon-btn.danger:hover{ background:rgba(214,48,49,0.15); color:var(--err); }
-  .icon-btn:disabled{ opacity:.25; cursor:not-allowed; transform:none; background:none; }
-
-  /* Login */
-  .login-box{ text-align:center; padding:6px 0; }
-  .login-box .lock-icon{
-    width:64px; height:64px; margin:0 auto 12px;
-    display:flex; align-items:center; justify-content:center;
-    border:2px solid var(--ink);
-    border-radius:50% 45% 52% 48% / 48% 52% 45% 50%;
-    background:rgba(255,255,255,0.7);
-    transform:rotate(-3deg);
-    animation:avatarWiggle 4s ease-in-out infinite;
-  }
-  .login-box .lock-icon svg{ width:30px; height:30px; }
-  .login-box input{
-    width:100%; padding:13px 16px;
-    border-radius:20px 8px 22px 10px / 10px 22px 8px 20px;
-    border:2px dashed rgba(44,44,58,0.5);
-    background:rgba(255,255,255,0.85);
-    font-family:'Patrick Hand', sans-serif;
-    text-align:center; font-size:16px;
-    outline:none; margin:14px 0; color:var(--ink);
-    transition:border-color .2s, box-shadow .2s;
-  }
-  .login-box input:focus{
-    border-color:var(--accent);
-    box-shadow:2px 2px 0 rgba(124,92,255,0.3);
-  }
-  .hint{ font-size:12px; color:var(--ink-soft); margin-top:12px; }
-  .hint b{ color:var(--accent); }
-
-  .divider{
-    border:none; border-top:1.5px dashed rgba(44,44,58,0.3);
-    margin:20px 0 16px;
-  }
+  html { scroll-behavior: smooth; }
+  body { background: radial-gradient(1000px 500px at 15% -10%, #1e3a8a55, transparent 60%), radial-gradient(800px 400px at 85% 10%, #05966933, transparent 60%), #0a0e1a; color: #e5e7eb; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto; }
+  .card { background: #111827; border: 1px solid #1f2937; transition: all .2s ease; }
+  .card:hover { border-color: #3b82f6; transform: translateY(-2px); box-shadow: 0 12px 32px rgba(59,130,246,.18); }
+  .pill { padding: .15rem .55rem; border-radius: 999px; font-size: .65rem; font-weight: 700; letter-spacing: .03em; }
+  .pill-high { background: #10b98122; color: #34d399; }
+  .pill-med { background: #f59e0b22; color: #fbbf24; }
+  .pill-low { background: #ef444422; color: #f87171; }
+  .bar-fill { transition: width .6s cubic-bezier(.4,0,.2,1); }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .modal-bg { background: rgba(0,0,0,.8); backdrop-filter: blur(4px); animation: fadeIn .15s; }
+  .modal-box { animation: slideUp .2s; }
+  .skeleton { background: linear-gradient(90deg, #1f2937 25%, #374151 50%, #1f2937 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
+  @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+  input:focus, select:focus, button:focus { outline: 2px solid #3b82f6; outline-offset: 1px; }
+  .metric-num { font-variant-numeric: tabular-nums; }
 </style>
 </head>
-<body>
+<body class="min-h-screen">
 
-<!-- ============ FLOATING DOODLES ============ -->
-<div class="doodle f1" style="top:6%; left:3%; width:70px; --rot:-15deg;">
-  <svg viewBox="0 0 60 60" fill="none" stroke="#7c5cff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
-    <path d="M30 8 L35 24 L52 24 L38 34 L43 50 L30 40 L17 50 L22 34 L8 24 L25 24 Z"/>
-  </svg>
-</div>
-<div class="doodle f2" style="top:12%; right:2%; width:110px; --rot:10deg;">
-  <svg viewBox="0 0 120 80" fill="none" stroke="#e84393" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M10 60 C 30 20, 80 15, 105 40"/>
-    <path d="M88 24 L108 42 L86 54"/>
-  </svg>
-</div>
-<div class="doodle f3" style="bottom:14%; left:4%; width:100px; --rot:-5deg;">
-  <svg viewBox="0 0 100 50" fill="none" stroke="#00b894" stroke-width="2" stroke-linecap="round">
-    <path d="M20 35 Q10 35 10 25 Q10 15 22 15 Q25 5 40 8 Q50 0 62 8 Q78 5 80 20 Q92 22 90 32 Q88 40 78 40 L22 40 Q20 35 20 35 Z"/>
-  </svg>
-</div>
-<div class="doodle f4" style="bottom:8%; right:4%; width:90px; --rot:8deg;">
-  <svg viewBox="0 0 100 30" fill="none" stroke="#7c5cff" stroke-width="2" stroke-linecap="round">
-    <path d="M5 15 Q15 5 25 15 T45 15 T65 15 T85 15 T95 15"/>
-  </svg>
-</div>
-<div class="doodle f5" style="top:45%; left:1%; width:60px; --rot:0deg; opacity:.35;">
-  <svg viewBox="0 0 80 80" fill="none" stroke="#e84393" stroke-width="2" stroke-linecap="round">
-    <path d="M20 20 L20 32 M14 26 L26 26"/>
-    <path d="M50 50 L50 62 M44 56 L56 56"/>
-    <circle cx="40" cy="20" r="3"/>
-  </svg>
-</div>
-
-<!-- ============ MAIN ============ -->
-<div class="container">
-  <header class="card glass shine">
-    <div class="avatar">Z</div>
-    <h1>Zyanox Studio</h1>
-    <p class="tagline">Semua link saya ada di sini</p>
-    <svg class="underline" viewBox="0 0 140 14" fill="none" stroke="#7c5cff" stroke-width="2.5" stroke-linecap="round">
-      <path d="M5 8 Q 35 2, 70 8 T 135 6"/>
-      <path d="M15 11 Q 45 6, 75 11 T 125 10" opacity="0.55"/>
-    </svg>
-  </header>
-
-  <div class="status-bar" id="statusBar"></div>
-
-  <main id="linkList"></main>
-
-  <div class="footer">
-    <button class="btn" id="openAdmin">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="3" y="11" width="18" height="11" rx="2"/>
-        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-      </svg>
-      Admin Dashboard
-    </button>
-    <div>
-      <span class="mode-info" id="modeInfo">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"/>
-        </svg>
-        <span id="modeText">Memuat...</span>
-      </span>
+<!-- HEADER -->
+<header class="border-b border-slate-800 bg-slate-950/80 backdrop-blur sticky top-0 z-40">
+  <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-emerald-400 grid place-items-center text-2xl">⚽</div>
+      <div>
+        <div class="font-bold text-lg tracking-tight">Pro Football Predictor</div>
+        <div class="text-xs text-slate-500">Dixon-Coles · Predictions Blend · Value Bet</div>
+      </div>
     </div>
-    <p style="margin-top:12px;">Zyanox Studio &mdash; Hand-drawn Glass</p>
+    <div class="text-xs text-slate-500 hidden sm:flex items-center gap-2">
+      <span id="lastUpdate"></span>
+      <button id="refreshBtn" class="hidden px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">↻ Refresh</button>
+    </div>
   </div>
-</div>
+</header>
 
-<!-- ============ MODAL ADMIN ============ -->
-<div class="overlay" id="overlay">
-  <div class="modal">
+<main class="max-w-7xl mx-auto px-4 py-6">
 
-    <!-- LOGIN -->
-    <div id="loginView" class="login-box">
-      <div class="lock-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#2c2c3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="11" width="18" height="11" rx="2"/>
-          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-        </svg>
+  <!-- SETUP PANEL -->
+  <section id="setup" class="card rounded-2xl p-5 mb-6">
+    <h2 class="font-bold mb-3 flex items-center gap-2">🔑 <span>Setup</span></h2>
+    <div class="grid md:grid-cols-[1fr_auto_auto] gap-3 items-end">
+      <div>
+        <label class="text-xs text-slate-400 block mb-1">Sportmonks API Token</label>
+        <input id="tokenInput" type="password" placeholder="Tempel token di sini…" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm">
       </div>
-      <h2 style="justify-content:center;">Login Admin</h2>
-      <p class="sub">Khusus pemilik website</p>
-      <input type="password" id="passInput" placeholder="Masukkan password..." autocomplete="off" />
-      <div class="form-actions" style="justify-content:center;">
-        <button class="btn solid" id="loginBtn">Masuk</button>
-        <button class="btn" id="closeLogin">Tutup</button>
+      <div>
+        <label class="text-xs text-slate-400 block mb-1">Hari ke depan</label>
+        <select id="daysSelect" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm">
+          <option value="1">1 hari</option>
+          <option value="3" selected>3 hari</option>
+          <option value="7">7 hari</option>
+        </select>
       </div>
-      <p class="hint">Password default: <b>zyanox123</b></p>
+      <button id="loadBtn" class="px-6 py-2 rounded-lg bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 font-semibold whitespace-nowrap">🚀 Analisa</button>
     </div>
+    <p class="text-xs text-slate-500 mt-3">
+      Token disimpan di <code class="bg-slate-800 px-1 rounded">localStorage</code> browser (tidak dikirim ke server mana pun). Karena single-file, request pakai CORS proxy publik bila Sportmonks blokir direct fetch.
+    </p>
+  </section>
 
-    <!-- DASHBOARD -->
-    <div id="dashView" style="display:none;">
-      <h2>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="3" width="7" height="9" rx="1"/>
-          <rect x="14" y="3" width="7" height="5" rx="1"/>
-          <rect x="14" y="12" width="7" height="9" rx="1"/>
-          <rect x="3" y="16" width="7" height="5" rx="1"/>
-        </svg>
-        Dashboard
-      </h2>
-      <p class="sub" id="dashSub">Perubahan langsung tersinkron ke publik</p>
+  <!-- STATUS -->
+  <div id="status" class="hidden bg-blue-950/30 border border-blue-800/50 rounded-xl p-4 mb-4 text-sm text-blue-300"></div>
+  <div id="error" class="hidden bg-red-950/30 border border-red-800/50 rounded-xl p-4 mb-4 text-sm text-red-300"></div>
 
-      <div class="stats">
-        <div class="stat"><b id="totalClicks">0</b><span>Total Klik</span></div>
-        <div class="stat"><b id="totalLinks">0</b><span>Jumlah Link</span></div>
-      </div>
+  <!-- LOADING -->
+  <div id="loading" class="hidden grid md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+    <div class="card rounded-2xl p-5 h-44 skeleton"></div>
+    <div class="card rounded-2xl p-5 h-44 skeleton"></div>
+    <div class="card rounded-2xl p-5 h-44 skeleton"></div>
+    <div class="card rounded-2xl p-5 h-44 skeleton"></div>
+    <div class="card rounded-2xl p-5 h-44 skeleton"></div>
+    <div class="card rounded-2xl p-5 h-44 skeleton"></div>
+  </div>
 
-      <div class="form-row">
-        <label>Nama Link</label>
-        <input type="text" id="newTitle" placeholder="Contoh: Instagram" maxlength="40" />
-      </div>
-      <div class="form-row">
-        <label>URL</label>
-        <input type="url" id="newUrl" placeholder="https://..." />
-      </div>
-      <div class="form-row">
-        <label>Icon Gambar (opsional)</label>
-        <div class="upload-zone">
-          <div class="upload-preview" id="uploadPreview">?</div>
-          <div class="upload-actions">
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button class="btn mini" id="chooseImgBtn" type="button">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                  <polyline points="17 8 12 3 7 8"/>
-                  <line x1="12" y1="3" x2="12" y2="15"/>
-                </svg>
-                Pilih Gambar
-              </button>
-              <button class="btn mini danger" id="clearImgBtn" type="button" style="display:none;">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <line x1="18" y1="6" x2="6" y2="18"/>
-                  <line x1="6" y1="6" x2="18" y2="18"/>
-                </svg>
-                Hapus
-              </button>
-            </div>
-            <span class="upload-hint">Auto-compress ke 80×80. Tanpa gambar, dipakai huruf awal judul.</span>
-          </div>
-          <input type="file" id="imgInput" accept="image/*" style="display:none;" />
-        </div>
-      </div>
+  <!-- EMPTY -->
+  <div id="empty" class="hidden text-center py-20">
+    <div class="text-6xl mb-3">📭</div>
+    <div class="text-lg font-semibold mb-1">Tidak ada fixture</div>
+    <div class="text-sm text-slate-400">Coba perluas rentang hari atau cek koneksi API</div>
+  </div>
 
-      <div class="form-actions">
-        <button class="btn solid" id="addLinkBtn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="12" y1="5" x2="12" y2="19"/>
-            <line x1="5" y1="12" x2="19" y2="12"/>
-          </svg>
-          Tambah Link
-        </button>
-        <button class="btn" id="logoutBtn">Keluar</button>
-      </div>
+  <!-- GRID -->
+  <div id="grid" class="hidden grid md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
 
-      <hr class="divider" />
+</main>
 
-      <label style="font-size:13px; font-weight:600; color:var(--ink-soft); display:block; margin-bottom:10px;">
-        Daftar Link (urut dari atas ke bawah)
-      </label>
-      <div class="admin-list" id="adminList"></div>
-
-      <hr class="divider" />
-
-      <div class="form-actions">
-        <button class="btn" id="syncBtn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="23 4 23 10 17 10"/>
-            <polyline points="1 20 1 14 7 14"/>
-            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
-          </svg>
-          Sync Sekarang
-        </button>
-        <button class="btn" id="exportBtn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-            <polyline points="7 10 12 15 17 10"/>
-            <line x1="12" y1="15" x2="12" y2="3"/>
-          </svg>
-          Export JSON
-        </button>
-        <button class="btn" id="importBtn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-            <polyline points="17 8 12 3 7 8"/>
-            <line x1="12" y1="3" x2="12" y2="15"/>
-          </svg>
-          Import
-        </button>
-        <button class="btn danger" id="resetBtn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="1 4 1 10 7 10"/>
-            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
-          </svg>
-          Reset Default
-        </button>
-      </div>
-      <input type="file" id="importFile" accept="application/json" style="display:none;" />
-    </div>
-
+<!-- MODAL -->
+<div id="modal" class="hidden fixed inset-0 z-50 modal-bg overflow-y-auto p-4">
+  <div class="modal-box max-w-3xl mx-auto my-8 bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl">
+    <div id="modalContent" class="p-6"></div>
   </div>
 </div>
 
 <script>
 /* ============================================================
-   KONFIGURASI
-   ============================================================
-   Kosongkan JSONBIN_* -> mode lokal (hanya Anda yang lihat).
-   Isi -> mode cloud (publik lihat perubahan Anda).
-*/
-const CONFIG = {
-  ADMIN_PASSWORD: 'zyanox123',
-  JSONBIN_BIN_ID:      '',
-  JSONBIN_MASTER_KEY:  '',
-};
-
-const USE_CLOUD    = Boolean(CONFIG.JSONBIN_BIN_ID && CONFIG.JSONBIN_MASTER_KEY);
-const STORAGE_KEY  = 'zyanox_links_v6';
-const VISIT_KEY    = 'zyanox_visits_v6';
-const NEESYNC_KEY  = 'zyanox_needs_sync_v6';
-const IMG_MAX      = 80;
-const IMG_QUALITY  = 0.72;
-
-const DEFAULT_LINKS = [
-  { id:"fb", title:"Facebook",  url:"https://www.facebook.com/share/1ACQv5QFWM/", img:null, clicks:0 },
-  { id:"tt", title:"TikTok",    url:"https://tiktok.com/@zyanox.studio",          img:null, clicks:0 },
-  { id:"ig", title:"Instagram", url:"https://www.instagram.com/zyanox.studio?knvt=M2Z3d2Q3aDB4eXB5", img:null, clicks:0 },
-  { id:"tg", title:"Telegram",  url:"https://t.me/Faanzy18",                       img:null, clicks:0 },
-  { id:"yt", title:"YouTube",   url:"https://youtube.com/@zyan.studio?si=3z9kqrmHRI73JREI", img:null, clicks:0 }
-];
-
-/* ============================================================
-   SVG ICON LIBRARY (inline, no emoji)
+   PREDICTION ENGINE
+   Dixon-Coles · Reverse-fit Poisson · Market Blend
    ============================================================ */
-const ICONS = {
-  up: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>`,
-  down: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`,
-  trash: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`
-};
 
-/* ============================================================
-   STATE
-   ============================================================ */
-let links = [];
-let isAdmin = false;
-let saveTimer = null;
-let pendingImg = null;
+const factCache = {0:1, 1:1};
+function fact(n){ if(factCache[n]) return factCache[n]; let r=1; for(let i=2;i<=n;i++) r*=i; return factCache[n]=r; }
+function poisson(k,l){ return Math.pow(l,k)*Math.exp(-l)/fact(k); }
 
-/* ============================================================
-   STORAGE — LOCAL
-   ============================================================ */
-function loadLocal(){
-  try{
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if(raw){
-      const arr = JSON.parse(raw);
-      if(Array.isArray(arr)) return arr;
+function marketsFast(lamH, lamA, MAX=6){
+  let pH=0,pD=0,pA=0,pOver=0,pBTTS=0;
+  for(let h=0;h<=MAX;h++){
+    const ph = poisson(h,lamH);
+    for(let a=0;a<=MAX;a++){
+      const p = ph*poisson(a,lamA);
+      if(h>a)pH+=p; else if(h===a)pD+=p; else pA+=p;
+      if(h+a>2.5)pOver+=p;
+      if(h>0&&a>0)pBTTS+=p;
     }
-  }catch(e){}
-  return DEFAULT_LINKS.map(l => ({...l}));
-}
-function saveLocal(){
-  try{
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(links));
-  }catch(e){
-    console.warn('localStorage full');
   }
+  return {pH,pD,pA,pOver,pBTTS};
+}
+
+function dcMatrix(lamH, lamA, rho=-0.05){
+  const MAX=8;
+  const M=Array.from({length:MAX+1},()=>Array(MAX+1).fill(0));
+  for(let h=0;h<=MAX;h++) for(let a=0;a<=MAX;a++){
+    let p = poisson(h,lamH)*poisson(a,lamA);
+    let tau=1;
+    if(h===0&&a===0) tau = 1 - lamH*lamA*rho;
+    else if(h===0&&a===1) tau = 1 + lamH*rho;
+    else if(h===1&&a===0) tau = 1 + lamA*rho;
+    else if(h===1&&a===1) tau = 1 - rho;
+    M[h][a] = Math.max(0, p*tau);
+  }
+  const total = M.flat().reduce((s,x)=>s+x,0);
+  return M.map(r=>r.map(x=>x/total));
+}
+
+function markets(M){
+  let pH=0,pD=0,pA=0,pOver=0,pBTTS=0;
+  for(let h=0;h<M.length;h++) for(let a=0;a<M[h].length;a++){
+    const p=M[h][a];
+    if(h>a)pH+=p; else if(h===a)pD+=p; else pA+=p;
+    if(h+a>2.5)pOver+=p;
+    if(h>0&&a>0)pBTTS+=p;
+  }
+  return {pH,pD,pA,pOver,pBTTS};
+}
+
+/* Iterative reverse-fit: find λh, λa whose Poisson matches target pH/pD/pA */
+function fitLambdas(pH, pD, pA){
+  let lamH=1.3, lamA=1.0;
+  for(let i=0;i<40;i++){
+    const p = marketsFast(lamH, lamA);
+    const dH = pH - p.pH, dA = pA - p.pA;
+    if(Math.abs(dH)<0.003 && Math.abs(dA)<0.003) break;
+    lamH += dH*1.3;
+    lamA += dA*1.3;
+    lamH = Math.max(0.2, Math.min(4.5, lamH));
+    lamA = Math.max(0.2, Math.min(4.5, lamA));
+  }
+  return {lamH, lamA};
 }
 
 /* ============================================================
-   STORAGE — CLOUD (JSONBin.io)
+   API CLIENT (direct + multi-proxy fallback)
    ============================================================ */
-async function fetchCloud(){
-  if(!USE_CLOUD) return null;
-  const controller = new AbortController();
-  const t = setTimeout(() => controller.abort(), 8000);
-  try{
-    const res = await fetch(
-      `https://api.jsonbin.io/v3/b/${CONFIG.JSONBIN_BIN_ID}/latest`,
-      {
-        headers: { 'X-Master-Key': CONFIG.JSONBIN_MASTER_KEY },
-        signal: controller.signal
-      }
-    );
-    clearTimeout(t);
-    if(!res.ok) throw new Error('HTTP ' + res.status);
-    const data = await res.json();
-    return Array.isArray(data.record) ? data.record : null;
-  }catch(e){
-    clearTimeout(t);
-    return null;
-  }
-}
-async function pushCloud(){
-  if(!USE_CLOUD) return false;
-  const controller = new AbortController();
-  const t = setTimeout(() => controller.abort(), 8000);
-  try{
-    const res = await fetch(
-      `https://api.jsonbin.io/v3/b/${CONFIG.JSONBIN_BIN_ID}`,
-      {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Master-Key': CONFIG.JSONBIN_MASTER_KEY
-        },
-        body: JSON.stringify(links),
-        signal: controller.signal
-      }
-    );
-    clearTimeout(t);
-    if(!res.ok) throw new Error('HTTP ' + res.status);
-    return true;
-  }catch(e){
-    clearTimeout(t);
-    return false;
-  }
-}
 
-/* ============================================================
-   SAVE (debounced)
-   ============================================================ */
-function saveLinks(){
-  saveLocal();
-  if(!USE_CLOUD) return;
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(async () => {
-    setStatus('Menyinkron ke cloud...', 'busy');
-    const ok = await pushCloud();
-    if(ok){
-      localStorage.removeItem(NEESYNC_KEY);
-      setStatus('Tersimpan ke cloud', 'ok');
-    }else{
-      localStorage.setItem(NEESYNC_KEY, '1');
-      setStatus('Gagal sync cloud — akan dicoba lagi', 'err');
+const apiCache = new Map();
+
+function getToken(){ return localStorage.getItem('sm_token')||''; }
+function saveToken(t){ localStorage.setItem('sm_token', t); }
+
+async function smFetch(path, params={}){
+  const token = getToken();
+  if(!token) throw new Error('Token belum diisi');
+  const qs = new URLSearchParams({ api_token: token, ...params }).toString();
+  const url = `https://api.sportmonks.com/v3/football${path}?${qs}`;
+  if(apiCache.has(url)) return apiCache.get(url);
+
+  let data, lastErr;
+
+  // 1) direct
+  try{
+    const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+    if(res.ok){ data = (await res.json()).data; }
+    else { const t = await res.text(); throw new Error(`HTTP ${res.status}: ${t.slice(0,200)}`); }
+  } catch(e){
+    lastErr = e;
+    // 2) proxies fallback
+    const proxies = [
+      u => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`,
+      u => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
+      u => `https://corsproxy.io/?${encodeURIComponent(u)}`,
+    ];
+    for(const p of proxies){
+      try{
+        const res = await fetch(p(url));
+        if(!res.ok) continue;
+        const j = await res.json();
+        if(j.data !== undefined){ data = j.data; break; }
+      } catch(_){}
     }
-  }, 500);
+    if(data === undefined) throw new Error(`Semua fetch gagal. Error: ${lastErr.message}`);
+  }
+
+  apiCache.set(url, data);
+  return data;
+}
+
+/* ============================================================
+   EXTRACTION HELPERS
+   ============================================================ */
+
+function extractOdds(oddsList){
+  const out = { home: null, draw: null, away: null };
+  if(!Array.isArray(oddsList)) return out;
+  const m1x2 = oddsList.filter(o => o.market_id === 1);
+  // latest first
+  m1x2.sort((a,b)=> new Date(b.last_update||0) - new Date(a.last_update||0));
+  for(const o of m1x2){
+    const lbl = (o.label||'').toLowerCase().trim();
+    const val = parseFloat(o.value);
+    if(!val || val <= 1) continue;
+    if((lbl.includes('home') || lbl === '1' || lbl === 'home win') && !out.home) out.home = val;
+    else if((lbl.includes('draw') || lbl === 'x' || lbl === 'draw') && !out.draw) out.draw = val;
+    else if((lbl.includes('away') || lbl === '2' || lbl === 'away win') && !out.away) out.away = val;
+  }
+  return out;
+}
+
+function extractPredictions(predList){
+  if(!Array.isArray(predList)) return null;
+  // find FULLTIME_RESULT prediction
+  const p = predList.find(x =>
+    x.type?.developer_name === 'FULLTIME_RESULT' ||
+    x.type_id === 237 ||
+    (x.type?.name || '').toLowerCase().includes('fulltime')
+  );
+  if(p?.predictions){
+    const pr = p.predictions;
+    const h = parseFloat(pr.home), d = parseFloat(pr.draw), a = parseFloat(pr.away);
+    if(h && d && a && (h+d+a) > 0){
+      const sum = h+d+a;
+      return { pH: h/sum, pD: d/sum, pA: a/sum };
+    }
+  }
+  return null;
+}
+
+/* ============================================================
+   PREDICTION PIPELINE
+   ============================================================ */
+
+function predictFixture(fx){
+  const home = fx.participants?.find(p => p.meta?.location === 'home');
+  const away = fx.participants?.find(p => p.meta?.location === 'away');
+  if(!home || !away) return null;
+
+  const odds = extractOdds(fx.odds || []);
+  const pred = extractPredictions(fx.predictions || []);
+
+  // Determine target probs
+  let target, confidence, sourceNote;
+  const hasOdds = odds.home && odds.draw && odds.away;
+
+  if(pred && hasOdds){
+    // blend predictions + market (50/50)
+    const sum = 1/odds.home + 1/odds.draw + 1/odds.away;
+    target = {
+      pH: pred.pH*0.5 + (1/odds.home/sum)*0.5,
+      pD: pred.pD*0.5 + (1/odds.draw/sum)*0.5,
+      pA: pred.pA*0.5 + (1/odds.away/sum)*0.5
+    };
+    confidence = 'high';
+    sourceNote = 'Sportmonks Predictions + Market Odds';
+  } else if(pred){
+    target = pred;
+    confidence = 'medium';
+    sourceNote = 'Sportmonks Predictions';
+  } else if(hasOdds){
+    const sum = 1/odds.home + 1/odds.draw + 1/odds.away;
+    target = { pH: 1/odds.home/sum, pD: 1/odds.draw/sum, pA: 1/odds.away/sum };
+    confidence = 'medium';
+    sourceNote = 'Market Odds Only';
+  } else {
+    target = { pH: 0.45, pD: 0.27, pA: 0.28 };
+    confidence = 'low';
+    sourceNote = 'Default prior (no data)';
+  }
+
+  // Reverse-fit λ to target
+  const { lamH, lamA } = fitLambdas(target.pH, target.pD, target.pA);
+  const M = dcMatrix(lamH, lamA);
+  const p = markets(M);
+
+  // Top scores
+  const scores = [];
+  for(let h=0; h<M.length; h++) for(let a=0; a<M[h].length; a++)
+    scores.push({ h, a, p: M[h][a] });
+  scores.sort((a,b)=> b.p - a.p);
+
+  // Value bets vs market odds
+  const valueBets = [];
+  const testVB = (prob, odd, name) => {
+    if(!odd || odd<=1) return;
+    const edge = prob*odd - 1;
+    if(edge > 0.025){
+      const kelly = (prob*odd - 1)/(odd - 1);
+      valueBets.push({
+        name, edge: +edge.toFixed(4), odds: +odd.toFixed(2),
+        fair: +(1/prob).toFixed(2), prob: +prob.toFixed(4),
+        stake: +(kelly*0.25*100).toFixed(2)
+      });
+    }
+  };
+  testVB(p.pH, odds.home, 'HOME');
+  testVB(p.pD, odds.draw, 'DRAW');
+  testVB(p.pA, odds.away, 'AWAY');
+
+  return {
+    id: fx.id,
+    starting_at: fx.starting_at,
+    league: { name: fx.league?.name, logo: fx.league?.image_path },
+    home: { id: home.id, name: home.name, logo: home.image_path },
+    away: { id: away.id, name: away.name, logo: away.image_path },
+    lambda: { home: +lamH.toFixed(3), away: +lamA.toFixed(3) },
+    probabilities: {
+      home: +p.pH.toFixed(4), draw: +p.pD.toFixed(4), away: +p.pA.toFixed(4),
+      over25: +p.pOver.toFixed(4), btts: +p.pBTTS.toFixed(4)
+    },
+    target,
+    sourceNote,
+    topScores: scores.slice(0,8).map(s => ({ score: `${s.h}-${s.a}`, prob: +s.p.toFixed(4) })),
+    odds,
+    valueBets,
+    confidence
+  };
 }
 
 /* ============================================================
    UI HELPERS
    ============================================================ */
-function setStatus(msg, type){
-  const el = document.getElementById('statusBar');
-  if(!el) return;
-  el.textContent = msg;
-  el.className = 'status-bar show ' + (type || '');
-  clearTimeout(window.__statusTimer);
-  window.__statusTimer = setTimeout(() => {
-    el.className = 'status-bar';
-  }, 3200);
-}
-function escapeHtml(s){
-  return String(s).replace(/[&<>"']/g, c => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  }[c]));
-}
-function initialOf(title){
-  const t = (title || '?').trim();
-  return t ? t[0].toUpperCase() : '?';
+
+const $ = id => document.getElementById(id);
+const pct = x => (x*100).toFixed(1)+'%';
+
+function fmtTime(iso){
+  const d = new Date(iso), now = new Date();
+  const diff = (d-now)/1000;
+  if(diff < 3600) return `dalam ${Math.max(0,Math.round(diff/60))}m`;
+  if(diff < 86400) return `dalam ${Math.round(diff/3600)}j`;
+  return d.toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 }
 
-/* ============================================================
-   IMAGE COMPRESS
-   ============================================================ */
-function compressImage(file, maxSize, quality){
-  return new Promise((resolve, reject) => {
-    if(!file.type.startsWith('image/')){ reject(new Error('Bukan gambar')); return; }
-    if(file.size > 5 * 1024 * 1024){ reject(new Error('Gambar terlalu besar (maks 5MB)')); return; }
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        let w = img.width, h = img.height;
-        const scale = Math.min(maxSize / w, maxSize / h, 1);
-        canvas.width  = Math.max(1, Math.round(w * scale));
-        canvas.height = Math.max(1, Math.round(h * scale));
-        const ctx = canvas.getContext('2d');
-        ctx.imageSmoothingQuality = 'high';
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        try{
-          resolve(canvas.toDataURL('image/jpeg', quality));
-        }catch(err){ reject(err); }
-      };
-      img.onerror = () => reject(new Error('Gambar rusak'));
-      img.src = e.target.result;
-    };
-    reader.onerror = () => reject(new Error('Gagal baca file'));
-    reader.readAsDataURL(file);
-  });
-}
-
-/* ============================================================
-   ANIMATED NUMBER COUNTER
-   ============================================================ */
-function animateNumber(el, to){
-  const from = parseInt(el.textContent, 10) || 0;
-  if(from === to){ el.textContent = to; return; }
-  const dur = 500;
-  const start = performance.now();
-  const ease = t => 1 - Math.pow(1 - t, 3);
-  function tick(now){
-    const p = Math.min((now - start) / dur, 1);
-    el.textContent = Math.round(from + (to - from) * ease(p));
-    if(p < 1) requestAnimationFrame(tick);
+function teamBadge(team, size='w-9 h-9'){
+  const initials = (team.name||'?').slice(0,2).toUpperCase();
+  const hue = (team.id || 200) % 360;
+  const fallbackStyle = `background: hsl(${hue}, 65%, 45%)`;
+  if(!team.logo){
+    return `<div class="${size} rounded-full flex items-center justify-center text-white text-xs font-bold" style="${fallbackStyle}">${initials}</div>`;
   }
-  requestAnimationFrame(tick);
+  return `<img src="${team.logo}" class="${size} rounded-full object-contain bg-slate-800 p-1" onerror="this.onerror=null;this.style.display='none';this.nextElementSibling.style.display='flex'">
+    <div class="${size} rounded-full hidden items-center justify-center text-white text-xs font-bold" style="${fallbackStyle}">${initials}</div>`;
 }
 
-/* ============================================================
-   RENDER LINK PUBLIK
-   ============================================================ */
-function renderLinks(){
-  const el = document.getElementById('linkList');
-  el.innerHTML = '';
+function confPill(c){
+  const map = {
+    high: ['pill-high', 'HIGH'],
+    medium: ['pill-med', 'MED'],
+    low: ['pill-low', 'LOW']
+  };
+  const [cls, label] = map[c] || map.low;
+  return `<span class="pill ${cls}">${label} CONF</span>`;
+}
 
-  if(links.length === 0){
-    el.innerHTML = `<div class="empty-state glass" style="padding:44px 20px;">Belum ada link<br>Tambahkan dari dashboard</div>`;
-    return;
-  }
+function renderCard(fx){
+  const p = fx.probabilities;
+  const best = [
+    { k:'HOME', v:p.home },
+    { k:'DRAW', v:p.draw },
+    { k:'AWAY', v:p.away }
+  ].sort((a,b)=> b.v - a.v)[0];
+  const vb = fx.valueBets[0];
 
-  links.forEach((link, idx) => {
-    const a = document.createElement('a');
-    a.className = 'link-item glass shine';
-    a.href = link.url;
-    a.target = '_blank';
-    a.rel = 'noopener';
-    a.style.animationDelay = (idx * 70) + 'ms';
-
-    const shortUrl = link.url.replace(/^https?:\/\//,'').slice(0, 44);
-
-    const iconHtml = link.img
-      ? `<img src="${link.img}" alt="" loading="lazy">`
-      : `<span>${escapeHtml(initialOf(link.title))}</span>`;
-
-    a.innerHTML = `
-      <div class="link-icon">${iconHtml}</div>
-      <div class="link-text">
-        <span class="title">${escapeHtml(link.title)}</span>
-        <small>${escapeHtml(shortUrl)}</small>
+  return `
+  <div class="card rounded-2xl p-4 cursor-pointer" data-id="${fx.id}">
+    <div class="flex items-center justify-between mb-3 text-xs">
+      <div class="flex items-center gap-2 text-slate-400 min-w-0">
+        ${fx.league.logo ? `<img src="${fx.league.logo}" class="w-4 h-4 object-contain flex-shrink-0" onerror="this.style.display='none'">` : ''}
+        <span class="truncate">${fx.league.name || 'League'}</span>
       </div>
-      <div class="click-badge">${link.clicks || 0} klik</div>
-    `;
+      <span class="text-slate-500 whitespace-nowrap">${fmtTime(fx.starting_at)}</span>
+    </div>
 
-    // Ripple
-    a.addEventListener('click', (ev) => {
-      const rect = a.getBoundingClientRect();
-      const ripple = document.createElement('span');
-      ripple.className = 'ripple';
-      const size = Math.max(rect.width, rect.height);
-      ripple.style.width = ripple.style.height = size + 'px';
-      ripple.style.left = (ev.clientX - rect.left - size/2) + 'px';
-      ripple.style.top  = (ev.clientY - rect.top  - size/2) + 'px';
-      a.appendChild(ripple);
-      setTimeout(() => ripple.remove(), 650);
+    <div class="flex items-center gap-2 mb-4">
+      <div class="flex items-center gap-2 flex-1 min-w-0">
+        ${teamBadge(fx.home)}
+        <span class="font-semibold text-sm truncate">${fx.home.name}</span>
+      </div>
+      <span class="text-slate-500 text-xs">vs</span>
+      <div class="flex items-center gap-2 flex-1 min-w-0 justify-end text-right">
+        <span class="font-semibold text-sm truncate">${fx.away.name}</span>
+        ${teamBadge(fx.away)}
+      </div>
+    </div>
 
-      link.clicks = (link.clicks || 0) + 1;
-      saveLinks();
-      const badge = a.querySelector('.click-badge');
-      if(badge){
-        badge.textContent = `${link.clicks} klik`;
-        badge.style.transform = 'scale(1.25)';
-        setTimeout(() => badge.style.transform = '', 220);
-      }
-      if(isAdmin) renderAdminList();
+    <div class="space-y-1.5 mb-3">
+      ${['home','draw','away'].map((k,i)=>{
+        const label = ['HOME','DRAW','AWAY'][i];
+        const color = ['emerald','amber','red'][i];
+        return `
+        <div class="flex items-center gap-2 text-xs">
+          <span class="w-10 text-slate-400">${label}</span>
+          <div class="flex-1 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+            <div class="h-full bg-${color}-500 bar-fill" style="width:${p[k]*100}%"></div>
+          </div>
+          <span class="w-12 text-right text-${color}-400 font-semibold metric-num">${pct(p[k])}</span>
+        </div>`;
+      }).join('')}
+    </div>
+
+    <div class="flex items-center justify-between pt-3 border-t border-slate-800 text-xs">
+      <div class="flex items-center gap-2">
+        <span class="font-bold text-blue-400">🎯 ${best.k}</span>
+        ${confPill(fx.confidence)}
+      </div>
+      ${vb ? `<span class="pill pill-high">💰 VALUE ${vb.name}</span>` : ''}
+    </div>
+  </div>`;
+}
+
+function openModal(fx){
+  const p = fx.probabilities;
+  const best = [
+    { k:'HOME WIN', v:p.home, color:'emerald' },
+    { k:'DRAW', v:p.draw, color:'amber' },
+    { k:'AWAY WIN', v:p.away, color:'red' }
+  ].sort((a,b)=> b.v - a.v)[0];
+
+  $('modalContent').innerHTML = `
+    <div class="flex items-start justify-between mb-4">
+      <div>
+        <div class="text-xs text-slate-500 uppercase tracking-wider">${fx.league.name || ''}</div>
+        <div class="text-xl font-bold mt-1">${fx.home.name} <span class="text-slate-500 font-normal">vs</span> ${fx.away.name}</div>
+        <div class="text-xs text-slate-400 mt-1">${new Date(fx.starting_at).toLocaleString('id-ID',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}</div>
+      </div>
+      <button id="closeModal" class="text-slate-400 hover:text-white text-2xl leading-none px-2">×</button>
+    </div>
+
+    <div class="bg-gradient-to-r from-blue-950/60 to-emerald-950/40 border border-blue-800/40 rounded-xl p-4 mb-4">
+      <div class="text-xs text-slate-400 mb-1">Prediksi Utama</div>
+      <div class="text-2xl font-bold text-${best.color}-400">${best.k} · ${pct(best.v)}</div>
+      <div class="text-xs text-slate-400 mt-1">Confidence: ${fx.confidence.toUpperCase()} · Sumber: ${fx.sourceNote}</div>
+    </div>
+
+    <div class="grid grid-cols-3 gap-3 mb-4">
+      ${['home','draw','away'].map((k,i)=>{
+        const label=['HOME','DRAW','AWAY'][i], color=['emerald','amber','red'][i];
+        return `
+        <div class="rounded-lg p-3 bg-slate-800/40 border border-slate-700">
+          <div class="text-xs text-${color}-400 font-semibold mb-1">${label}</div>
+          <div class="text-2xl font-bold text-${color}-400 metric-num">${pct(p[k])}</div>
+        </div>`;
+      }).join('')}
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-4 mb-4">
+      <div class="bg-slate-800/40 rounded-xl p-4">
+        <div class="text-xs text-slate-400 uppercase tracking-wider mb-2">Model Parameters</div>
+        <div class="space-y-1.5 text-sm">
+          <div class="flex justify-between"><span class="text-slate-400">λ Home</span><span class="metric-num font-semibold">${fx.lambda.home}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">λ Away</span><span class="metric-num font-semibold">${fx.lambda.away}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Over 2.5</span><span class="metric-num font-semibold">${pct(p.over25)}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">BTTS</span><span class="metric-num font-semibold">${pct(p.btts)}</span></div>
+        </div>
+      </div>
+      <div class="bg-slate-800/40 rounded-xl p-4">
+        <div class="text-xs text-slate-400 uppercase tracking-wider mb-2">Market Odds</div>
+        ${fx.odds.home ? `
+          <div class="space-y-1.5 text-sm">
+            <div class="flex justify-between"><span class="text-slate-400">Home</span><span class="metric-num font-semibold">${fx.odds.home}</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Draw</span><span class="metric-num font-semibold">${fx.odds.draw || '—'}</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Away</span><span class="metric-num font-semibold">${fx.odds.away || '—'}</span></div>
+          </div>
+        ` : `<div class="text-sm text-slate-500">Odds tidak tersedia</div>`}
+      </div>
+    </div>
+
+    <div class="bg-slate-800/40 rounded-xl p-4 mb-4">
+      <div class="text-xs text-slate-400 uppercase tracking-wider mb-3">Top Score Predictions</div>
+      <div class="space-y-2">
+        ${fx.topScores.map((s,i)=>`
+          <div class="flex items-center gap-3 text-sm">
+            <span class="w-5 text-slate-600 text-xs">#${i+1}</span>
+            <span class="font-mono font-bold w-8">${s.score}</span>
+            <div class="flex-1 h-2 bg-slate-900 rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-blue-500 to-emerald-400 bar-fill" style="width:${Math.min(100, s.prob*400)}%"></div>
+            </div>
+            <span class="text-xs metric-num text-slate-400 w-14 text-right">${(s.prob*100).toFixed(2)}%</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    ${fx.valueBets.length ? `
+      <div class="bg-emerald-950/30 border border-emerald-800/50 rounded-xl p-4">
+        <div class="text-xs text-emerald-400 uppercase tracking-wider mb-3">💰 Value Bets (EV+)</div>
+        <div class="space-y-2">
+          ${fx.valueBets.map(v=>`
+            <div class="flex items-center justify-between bg-slate-900/60 rounded-lg p-3">
+              <div>
+                <div class="font-semibold text-emerald-400">${v.name}</div>
+                <div class="text-xs text-slate-400">Edge +${(v.edge*100).toFixed(2)}% · Fair ${v.fair} vs Market ${v.odds}</div>
+              </div>
+              <div class="text-right">
+                <div class="text-xs text-slate-400">¼ Kelly</div>
+                <div class="font-bold text-emerald-400 metric-num">${v.stake}%</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    ` : ''}
+
+    <div class="mt-4 text-xs text-slate-500 text-center">
+      ⚠️ Prediksi statistik dengan Dixon-Coles correction. Bukan jaminan hasil.
+    </div>
+  `;
+
+  $('modal').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+  $('closeModal').onclick = closeModal;
+  $('modal').onclick = e => { if(e.target.id === 'modal') closeModal(); };
+}
+
+function closeModal(){
+  $('modal').classList.add('hidden');
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeModal(); });
+
+/* ============================================================
+   MAIN FLOW
+   ============================================================ */
+
+let fixturesData = [];
+
+function showError(msg){
+  $('error').classList.remove('hidden');
+  $('error').textContent = msg;
+}
+
+async function loadFixtures(){
+  const token = $('tokenInput').value.trim();
+  if(!token){ showError('Masukkan API token terlebih dahulu'); return; }
+  saveToken(token);
+
+  const days = +$('daysSelect').value || 3;
+  const from = new Date().toISOString().slice(0,10);
+  const to = new Date(Date.now() + days*86400000).toISOString().slice(0,10);
+
+  $('loading').classList.remove('hidden');
+  $('grid').classList.add('hidden');
+  $('empty').classList.add('hidden');
+  $('error').classList.add('hidden');
+  $('status').classList.remove('hidden');
+  $('status').textContent = '⏳ Menarik fixture dari Sportmonks…';
+  $('lastUpdate').textContent = '';
+
+  try{
+    const fixtures = await smFetch(`/fixtures/between/${from}/${to}`, {
+      include: 'participants;league;predictions;odds',
+      per_page: 50
     });
 
-    el.appendChild(a);
-  });
-}
+    $('status').textContent = '🧮 Menghitung probabilitas Dixon-Coles + Monte Carlo fit…';
 
-/* ============================================================
-   VISIT COUNTER
-   ============================================================ */
-function countVisit(){
-  if(!sessionStorage.getItem(VISIT_KEY)){
-    sessionStorage.setItem(VISIT_KEY, '1');
-    const v = parseInt(localStorage.getItem('zyanox_total_visits') || '0', 10);
-    localStorage.setItem('zyanox_total_visits', String(v + 1));
-  }
-}
+    const now = new Date();
+    const future = fixtures.filter(fx => new Date(fx.starting_at) > now);
 
-/* ============================================================
-   DASHBOARD
-   ============================================================ */
-const overlay   = document.getElementById('overlay');
-const loginView = document.getElementById('loginView');
-const dashView  = document.getElementById('dashView');
-
-document.getElementById('openAdmin').onclick = () => {
-  overlay.classList.add('open');
-  if(isAdmin){
-    loginView.style.display = 'none';
-    dashView.style.display  = 'block';
-    renderAdminList();
-  }else{
-    loginView.style.display = 'block';
-    dashView.style.display  = 'none';
-    setTimeout(() => document.getElementById('passInput').focus(), 300);
-  }
-};
-document.getElementById('closeLogin').onclick = () => overlay.classList.remove('open');
-overlay.addEventListener('click', (e) => {
-  if(e.target === overlay) overlay.classList.remove('open');
-});
-document.addEventListener('keydown', (e) => {
-  if(e.key === 'Escape' && overlay.classList.contains('open')) overlay.classList.remove('open');
-});
-
-document.getElementById('loginBtn').onclick = () => {
-  const val = document.getElementById('passInput').value;
-  if(val === CONFIG.ADMIN_PASSWORD){
-    isAdmin = true;
-    loginView.style.display = 'none';
-    dashView.style.display  = 'block';
-    renderAdminList();
-  }else{
-    const inp = document.getElementById('passInput');
-    inp.style.animation = 'none';
-    inp.offsetHeight;
-    inp.style.animation = 'shake .35s ease';
-    inp.value = '';
-  }
-};
-// shake keyframe inject
-const shakeStyle = document.createElement('style');
-shakeStyle.textContent = `@keyframes shake{
-  0%,100%{ transform:translateX(0); }
-  20%,60%{ transform:translateX(-8px); }
-  40%,80%{ transform:translateX(8px); }
-}`;
-document.head.appendChild(shakeStyle);
-
-document.getElementById('passInput').addEventListener('keypress', (e) => {
-  if(e.key === 'Enter') document.getElementById('loginBtn').click();
-});
-
-document.getElementById('logoutBtn').onclick = () => {
-  isAdmin = false;
-  overlay.classList.remove('open');
-  document.getElementById('passInput').value = '';
-};
-
-function renderAdminList(){
-  const total = links.reduce((s,l) => s + (l.clicks || 0), 0);
-  animateNumber(document.getElementById('totalClicks'), total);
-  animateNumber(document.getElementById('totalLinks'), links.length);
-
-  const list = document.getElementById('adminList');
-  list.innerHTML = '';
-
-  if(links.length === 0){
-    list.innerHTML = `<p style="text-align:center;color:#888;font-size:13px;padding:16px;">Belum ada link. Tambahkan di atas.</p>`;
-    return;
-  }
-
-  links.forEach((link, idx) => {
-    const row = document.createElement('div');
-    row.className = 'admin-item';
-    row.style.animationDelay = (idx * 40) + 'ms';
-
-    const iconHtml = link.img
-      ? `<img src="${link.img}" alt="">`
-      : escapeHtml(initialOf(link.title));
-
-    row.innerHTML = `
-      <div class="admin-item-icon">${iconHtml}</div>
-      <div class="admin-item-name">
-        ${escapeHtml(link.title)}
-        <small>${escapeHtml(link.url.replace(/^https?:\/\//,'').slice(0,42))}</small>
-      </div>
-      <span class="click-badge">${link.clicks || 0}</span>
-      <button class="icon-btn up" title="Naik" ${idx === 0 ? 'disabled' : ''}>${ICONS.up}</button>
-      <button class="icon-btn down" title="Turun" ${idx === links.length-1 ? 'disabled' : ''}>${ICONS.down}</button>
-      <button class="icon-btn danger delete" title="Hapus">${ICONS.trash}</button>
-    `;
-
-    row.querySelector('.up').onclick = () => {
-      if(idx === 0) return;
-      [links[idx-1], links[idx]] = [links[idx], links[idx-1]];
-      saveLinks(); renderLinks(); renderAdminList();
-    };
-    row.querySelector('.down').onclick = () => {
-      if(idx === links.length - 1) return;
-      [links[idx+1], links[idx]] = [links[idx], links[idx+1]];
-      saveLinks(); renderLinks(); renderAdminList();
-    };
-    row.querySelector('.delete').onclick = () => {
-      if(confirm(`Hapus link "${link.title}"?`)){
-        links = links.filter(l => l.id !== link.id);
-        saveLinks(); renderLinks(); renderAdminList();
-      }
-    };
-
-    list.appendChild(row);
-  });
-}
-
-/* ============================================================
-   IMAGE UPLOAD UI
-   ============================================================ */
-const imgInput    = document.getElementById('imgInput');
-const uploadPrev  = document.getElementById('uploadPreview');
-const chooseBtn   = document.getElementById('chooseImgBtn');
-const clearImgBtn = document.getElementById('clearImgBtn');
-
-chooseBtn.onclick = () => imgInput.click();
-
-imgInput.addEventListener('change', async (e) => {
-  const file = e.target.files[0];
-  if(!file) return;
-  try{
-    setStatus('Memproses gambar...', 'busy');
-    const dataUrl = await compressImage(file, IMG_MAX, IMG_QUALITY);
-    pendingImg = dataUrl;
-    uploadPrev.innerHTML = `<img src="${dataUrl}" alt="">`;
-    clearImgBtn.style.display = 'inline-flex';
-    setStatus('Gambar siap dipakai', 'ok');
-  }catch(err){
-    setStatus(err.message || 'Gagal memproses gambar', 'err');
-    pendingImg = null;
-    uploadPrev.textContent = '?';
-    clearImgBtn.style.display = 'none';
-  }
-  imgInput.value = '';
-});
-
-clearImgBtn.onclick = () => {
-  pendingImg = null;
-  uploadPrev.textContent = '?';
-  clearImgBtn.style.display = 'none';
-  imgInput.value = '';
-};
-
-document.getElementById('newTitle').addEventListener('input', (e) => {
-  if(!pendingImg){
-    uploadPrev.textContent = initialOf(e.target.value || '?');
-  }
-});
-
-/* ============================================================
-   TAMBAH LINK
-   ============================================================ */
-document.getElementById('addLinkBtn').onclick = () => {
-  const title = document.getElementById('newTitle').value.trim();
-  const url   = document.getElementById('newUrl').value.trim();
-
-  if(!title || !url){
-    setStatus('Nama dan URL wajib diisi', 'err');
-    return;
-  }
-  if(!/^https?:\/\//i.test(url)){
-    setStatus('URL harus diawali http:// atau https://', 'err');
-    return;
-  }
-
-  links.push({
-    id: 'id_' + Date.now(),
-    title, url,
-    img: pendingImg,
-    clicks: 0
-  });
-  saveLinks();
-
-  document.getElementById('newTitle').value = '';
-  document.getElementById('newUrl').value   = '';
-  pendingImg = null;
-  uploadPrev.textContent = '?';
-  clearImgBtn.style.display = 'none';
-
-  renderLinks();
-  renderAdminList();
-  setStatus('Link ditambahkan', 'ok');
-};
-
-/* ============================================================
-   SYNC / EXPORT / IMPORT / RESET
-   ============================================================ */
-document.getElementById('syncBtn').onclick = async () => {
-  if(!USE_CLOUD){
-    setStatus('Mode lokal aktif. Isi CONFIG JSONBIN_* untuk cloud', 'err');
-    return;
-  }
-  setStatus('Manual sync...', 'busy');
-  const pushed = await pushCloud();
-  if(pushed){
-    localStorage.removeItem(NEESYNC_KEY);
-    setStatus('Sync berhasil', 'ok');
-  }else{
-    setStatus('Sync gagal', 'err');
-  }
-};
-
-document.getElementById('exportBtn').onclick = () => {
-  const blob = new Blob([JSON.stringify(links, null, 2)], {type:'application/json'});
-  const url  = URL.createObjectURL(blob);
-  const a    = document.createElement('a');
-  a.href = url;
-  a.download = 'zyanox-links.json';
-  a.click();
-  URL.revokeObjectURL(url);
-  setStatus('Export selesai', 'ok');
-};
-
-document.getElementById('importBtn').onclick = () => {
-  document.getElementById('importFile').click();
-};
-
-document.getElementById('importFile').addEventListener('change', (e) => {
-  const file = e.target.files[0];
-  if(!file) return;
-  const reader = new FileReader();
-  reader.onload = (ev) => {
-    try{
-      const data = JSON.parse(ev.target.result);
-      if(Array.isArray(data)){
-        links = data.map(l => ({
-          id: l.id || 'id_' + Math.random().toString(36).slice(2),
-          title: l.title || 'Untitled',
-          url: l.url || 'https://',
-          img: l.img || null,
-          clicks: l.clicks || 0
-        }));
-        saveLinks();
-        renderLinks();
-        renderAdminList();
-        setStatus('Import berhasil', 'ok');
-      }else{
-        setStatus('Format tidak valid', 'err');
-      }
-    }catch(err){
-      setStatus('File JSON tidak valid', 'err');
+    const processed = [];
+    for(const fx of future){
+      const pred = predictFixture(fx);
+      if(pred) processed.push(pred);
+      if(processed.length % 8 === 0) await new Promise(r => setTimeout(r, 0));
     }
-  };
-  reader.readAsText(file);
-  e.target.value = '';
-});
+    processed.sort((a,b)=> new Date(a.starting_at) - new Date(b.starting_at));
+    fixturesData = processed;
 
-document.getElementById('resetBtn').onclick = () => {
-  if(confirm('Reset semua link ke default? Klik tercatat akan hilang.')){
-    links = DEFAULT_LINKS.map(l => ({...l}));
-    saveLinks();
-    renderLinks();
-    renderAdminList();
-    setStatus('Reset ke default', 'ok');
-  }
-};
+    $('loading').classList.add('hidden');
+    $('status').classList.add('hidden');
+    $('lastUpdate').textContent = '🕒 ' + new Date().toLocaleTimeString('id-ID');
+    $('refreshBtn').classList.remove('hidden');
 
-/* ============================================================
-   PARALLAX DOODLES (subtle, desktop only)
-   ============================================================ */
-if(window.matchMedia('(hover:hover)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-  const doodles = Array.from(document.querySelectorAll('.doodle'));
-  let rafId = null;
-  let mx = 0, my = 0;
-  document.addEventListener('mousemove', (e) => {
-    mx = (e.clientX / window.innerWidth - 0.5) * 2;
-    my = (e.clientY / window.innerHeight - 0.5) * 2;
-    if(rafId) return;
-    rafId = requestAnimationFrame(() => {
-      rafId = null;
-      doodles.forEach((d, i) => {
-        const depth = (i + 1) * 6;
-        d.style.marginLeft = (-mx * depth) + 'px';
-        d.style.marginTop  = (-my * depth) + 'px';
+    if(!processed.length){
+      $('empty').classList.remove('hidden');
+      return;
+    }
+
+    $('grid').innerHTML = processed.map(renderCard).join('');
+    $('grid').classList.remove('hidden');
+
+    $('grid').querySelectorAll('[data-id]').forEach(el => {
+      el.addEventListener('click', () => {
+        const fx = fixturesData.find(f => f.id === +el.dataset.id);
+        if(fx) openModal(fx);
       });
     });
-  });
+
+  } catch(e){
+    console.error(e);
+    $('loading').classList.add('hidden');
+    $('status').classList.add('hidden');
+    showError(`❌ ${e.message}`);
+  }
 }
 
-/* ============================================================
-   INIT
-   ============================================================ */
-(async function init(){
-  links = loadLocal();
-  renderLinks();
-  countVisit();
+/* INIT */
+$('tokenInput').value = getToken();
+$('loadBtn').addEventListener('click', loadFixtures);
+$('refreshBtn').addEventListener('click', loadFixtures);
 
-  const modeEl  = document.getElementById('modeInfo');
-  const modeTxt = document.getElementById('modeText');
-  if(USE_CLOUD){
-    modeTxt.textContent = 'Mode Cloud';
-    modeEl.className = 'mode-info cloud';
-  }else{
-    modeTxt.textContent = 'Mode Lokal';
-    modeEl.className = 'mode-info local';
-  }
-
-  if(USE_CLOUD){
-    const needsSync = localStorage.getItem(NEESYNC_KEY) === '1';
-    if(needsSync){
-      setStatus('Mengunggah perubahan lokal...', 'busy');
-      const ok = await pushCloud();
-      if(ok){
-        localStorage.removeItem(NEESYNC_KEY);
-        setStatus('Perubahan lokal terkirim', 'ok');
-      }else{
-        setStatus('Cloud tidak tersedia — pakai data lokal', 'err');
-      }
-    }else{
-      setStatus('Memuat data terbaru...', 'busy');
-      const cloud = await fetchCloud();
-      if(cloud && cloud.length > 0){
-        links = cloud;
-        saveLocal();
-        renderLinks();
-        if(isAdmin) renderAdminList();
-        setStatus('Data terbaru dimuat', 'ok');
-      }else if(cloud && cloud.length === 0){
-        await pushCloud();
-        setStatus('Cloud kosong — data lokal diunggah', 'ok');
-      }else{
-        setStatus('Cloud offline — pakai data lokal', 'err');
-      }
-    }
-  }
-})();
+if(getToken()) setTimeout(loadFixtures, 300);
 </script>
 </body>
 </html>
