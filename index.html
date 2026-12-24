@@ -6,21 +6,16 @@
 <title>⚽ Pro Football Predictor</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
-  html { scroll-behavior: smooth; }
-  body { background: radial-gradient(1000px 500px at 15% -10%, #1e3a8a55, transparent 60%), radial-gradient(800px 400px at 85% 10%, #05966933, transparent 60%), #0a0e1a; color: #e5e7eb; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto; }
+  body { background: radial-gradient(1000px 500px at 15% -10%, #1e3a8a55, transparent 60%), radial-gradient(800px 400px at 85% 10%, #05966933, transparent 60%), #0a0e1a; color: #e5e7eb; font-family: ui-sans-serif, system-ui, sans-serif; }
   .card { background: #111827; border: 1px solid #1f2937; transition: all .2s ease; }
   .card:hover { border-color: #3b82f6; transform: translateY(-2px); box-shadow: 0 12px 32px rgba(59,130,246,.18); }
-  .pill { padding: .15rem .55rem; border-radius: 999px; font-size: .65rem; font-weight: 700; letter-spacing: .03em; }
+  .pill { padding: .15rem .55rem; border-radius: 999px; font-size: .65rem; font-weight: 700; }
   .pill-high { background: #10b98122; color: #34d399; }
   .pill-med { background: #f59e0b22; color: #fbbf24; }
   .pill-low { background: #ef444422; color: #f87171; }
-  .pill-demo { background: #8b5cf622; color: #a78bfa; }
   .bar-fill { transition: width .6s cubic-bezier(.4,0,.2,1); }
-  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-  @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-  .modal-bg { background: rgba(0,0,0,.8); backdrop-filter: blur(4px); animation: fadeIn .15s; }
-  .modal-box { animation: slideUp .2s; }
-  .skeleton { background: linear-gradient(90deg, #1f2937 25%, #374151 50%, #1f2937 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
+  .modal-bg { background: rgba(0,0,0,.8); backdrop-filter: blur(4px); }
+  .skeleton { background: linear-gradient(90deg,#1f2937 25%,#374151 50%,#1f2937 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
   @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
   .metric-num { font-variant-numeric: tabular-nums; }
   .spin { animation: spin 1s linear infinite; }
@@ -34,19 +29,18 @@
     <div class="flex items-center gap-3">
       <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-emerald-400 grid place-items-center text-2xl">⚽</div>
       <div>
-        <div class="font-bold text-lg tracking-tight">Pro Football Predictor</div>
+        <div class="font-bold text-lg">Pro Football Predictor</div>
         <div class="text-xs text-slate-500">Dixon-Coles · Predictions Blend · Value Bet</div>
       </div>
     </div>
     <div class="text-xs text-slate-500 flex items-center gap-2">
       <span id="lastUpdate"></span>
-      <button id="refreshBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 transition disabled:opacity-50">↻ Refresh</button>
+      <button id="refreshBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700">↻ Refresh</button>
     </div>
   </div>
 </header>
 
 <main class="max-w-7xl mx-auto px-4 py-6">
-
   <div class="flex items-center justify-between mb-5">
     <div>
       <h1 class="text-2xl font-bold">Fixture Mendatang</h1>
@@ -66,11 +60,6 @@
 
   <div id="error" class="hidden bg-red-950/30 border border-red-800/50 rounded-xl p-4 mb-4 text-sm text-red-300"></div>
 
-  <div id="demoBanner" class="hidden bg-purple-950/30 border border-purple-800/50 rounded-xl p-4 mb-4 text-sm text-purple-200">
-    <div class="font-semibold mb-1">📺 DEMO MODE</div>
-    <div class="text-xs">API Sportmonks tidak bisa dijangkau (CORS/network). Menampilkan data demo supaya UI tetap bisa di-explore. Cek koneksi internet atau coba browser lain.</div>
-  </div>
-
   <div id="loading" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
     <div class="card rounded-2xl p-5 h-44 skeleton"></div>
     <div class="card rounded-2xl p-5 h-44 skeleton"></div>
@@ -84,26 +73,18 @@
   </div>
 
   <div id="grid" class="hidden grid md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-
 </main>
 
 <div id="modal" class="hidden fixed inset-0 z-50 modal-bg overflow-y-auto p-4">
-  <div class="modal-box max-w-3xl mx-auto my-8 bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl">
+  <div class="max-w-3xl mx-auto my-8 bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl">
     <div id="modalContent" class="p-6"></div>
   </div>
 </div>
 
 <script>
-/* ============================================================
-   CONFIG
-   ============================================================ */
-const SM_TOKEN = 'e7QWHAxnrPoTtzIWb5FPWRjCCoSGQ86DPLgmzxkqz8fF6o1JdU0yQD9AkLRg';
-const SM_BASE = 'https://api.sportmonks.com/v3/football';
-const CACHE = new Map();
-
-/* ============================================================
+/* =========================================================
    PREDICTION ENGINE
-   ============================================================ */
+   ========================================================= */
 const fCache = {0:1, 1:1};
 const fact = n => { if(fCache[n]) return fCache[n]; let r=1; for(let i=2;i<=n;i++) r*=i; return fCache[n]=r; };
 const pois = (k,l) => Math.pow(l,k)*Math.exp(-l)/fact(k);
@@ -147,7 +128,6 @@ function markets(M){
   return {pH, pD, pA, pOver, pBTTS};
 }
 
-// Iteratively fit λh, λa to match target pH/pD/pA
 function fitLambdas(pH, pD, pA){
   let lamH=1.3, lamA=1.0;
   for(let i=0;i<50;i++){
@@ -162,101 +142,31 @@ function fitLambdas(pH, pD, pA){
   return {lamH, lamA};
 }
 
-/* ============================================================
-   FETCH LAYER (direct + multi-proxy parallel race)
-   ============================================================ */
-async function timeoutFetch(url, ms){
-  const ctrl = new AbortController();
-  const t = setTimeout(()=>ctrl.abort(), ms);
-  try {
-    const res = await fetch(url, {
-      signal: ctrl.signal,
-      mode: 'cors',
-      credentials: 'omit',
-      headers: { 'Accept': 'application/json' }
-    });
-    clearTimeout(t);
-    if(res.status === 401 || res.status === 403){
-      const e = new Error(`Token ditolak (HTTP ${res.status})`);
-      e.isAuth = true;
-      throw e;
-    }
-    if(!res.ok) throw new Error(`HTTP ${res.status}`);
-    return await res.json();
-  } finally {
-    clearTimeout(t);
-  }
-}
-
-function extractData(j){
-  if(j?.data !== undefined) return j.data;
-  if(j?.contents) {
-    try { const p = JSON.parse(j.contents); if(p?.data !== undefined) return p.data; } catch {}
-  }
-  if(Array.isArray(j)) return j;
-  if(j?.message) {
-    if(/auth|token/i.test(j.message)) { const e = new Error(j.message); e.isAuth = true; throw e; }
-    if(/rate/i.test(j.message)) { const e = new Error('Rate limit: '+j.message); e.isRate = true; throw e; }
-  }
-  throw new Error('Response tidak berisi field data');
-}
+/* =========================================================
+   FETCH lewat proxy lokal (server.js)
+   ========================================================= */
+const CACHE = new Map();
 
 async function smFetch(path, params){
-  const qs = new URLSearchParams({ api_token: SM_TOKEN, ...params }).toString();
-  const url = `${SM_BASE}${path}?${qs}`;
+  const qs = new URLSearchParams(params || {}).toString();
+  const url = `/api${path}${qs ? '?' + qs : ''}`;
   if(CACHE.has(url)) return CACHE.get(url);
 
-  // 1. Direct
-  try {
-    const j = await timeoutFetch(url, 8000);
-    const data = extractData(j);
-    CACHE.set(url, data);
-    setStatus('direct');
-    return data;
-  } catch(e){
-    if(e.isAuth) throw e;
-    console.log('direct failed:', e.message);
-  }
+  const res = await fetch(url);
+  const text = await res.text();
+  let json;
+  try { json = JSON.parse(text); } catch { throw new Error('Response bukan JSON: ' + text.slice(0,200)); }
 
-  // 2. Proxies in parallel (race)
-  const proxies = [
-    { name: 'codetabs',  url: u => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}` },
-    { name: 'allorigins',url: u => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}` },
-    { name: 'corsproxy', url: u => `https://corsproxy.io/?url=${encodeURIComponent(u)}` },
-    { name: 'cors.lol',  url: u => `https://api.cors.lol/?url=${encodeURIComponent(u)}` },
-    { name: 'thingproxy',url: u => `https://thingproxy.freeboard.io/fetch/${u}` },
-  ];
-
-  const races = proxies.map(p =>
-    timeoutFetch(p.url(url), 20000)
-      .then(j => {
-        const data = extractData(j);
-        return { name: p.name, data };
-      })
-      .catch(e => { throw new Error(`${p.name}: ${e.message}`); })
-  );
-
-  const results = await Promise.allSettled(races);
-  for(const r of results){
-    if(r.status === 'fulfilled'){
-      CACHE.set(url, r.value.data);
-      setStatus(r.value.name);
-      return r.value.data;
-    }
-  }
-  const errs = results.map(r => r.reason?.message).filter(Boolean);
-  if(errs.some(m => /token|auth/i.test(m))){
-    throw new Error('❌ Token tidak valid / expired. Regenerate di dashboard Sportmonks.');
-  }
-  if(errs.some(m => /rate/i.test(m))){
-    throw new Error('⏱ Rate limit tercapai. Tunggu 60 detik lalu Refresh.');
-  }
-  throw new Error(`Semua jalur gagal:\n${errs.join('\n')}`);
+  if(json.error) throw new Error(json.error);
+  if(json.message) throw new Error(json.message);
+  const data = json.data ?? json;
+  CACHE.set(url, data);
+  return data;
 }
 
-/* ============================================================
+/* =========================================================
    EXTRACTION
-   ============================================================ */
+   ========================================================= */
 function extractOdds(list){
   const out = { home:null, draw:null, away:null };
   if(!Array.isArray(list)) return out;
@@ -282,17 +192,14 @@ function extractPred(list){
   );
   if(p?.predictions){
     const h=parseFloat(p.predictions.home), d=parseFloat(p.predictions.draw), a=parseFloat(p.predictions.away);
-    if(h && d && a){
-      const sum = h+d+a;
-      return { pH: h/sum, pD: d/sum, pA: a/sum };
-    }
+    if(h && d && a){ const s=h+d+a; return { pH:h/s, pD:d/s, pA:a/s }; }
   }
   return null;
 }
 
-/* ============================================================
-   PREDICT ONE FIXTURE
-   ============================================================ */
+/* =========================================================
+   PREDICT
+   ========================================================= */
 function predictFixture(fx){
   const home = fx.participants?.find(p => p.meta?.location === 'home');
   const away = fx.participants?.find(p => p.meta?.location === 'away');
@@ -311,20 +218,16 @@ function predictFixture(fx){
       pA: pred.pA*0.5 + (1/odds.away/sum)*0.5
     };
     confidence = 'high';
-    sourceNote = 'Sportmonks Predictions + Market Odds (blend 50/50)';
+    sourceNote = 'Predictions + Market (blend 50/50)';
   } else if(pred){
-    target = pred;
-    confidence = 'medium';
-    sourceNote = 'Sportmonks Predictions only';
+    target = pred; confidence = 'medium'; sourceNote = 'Predictions only';
   } else if(hasOdds){
     const sum = 1/odds.home + 1/odds.draw + 1/odds.away;
     target = { pH: (1/odds.home)/sum, pD: (1/odds.draw)/sum, pA: (1/odds.away)/sum };
-    confidence = 'medium';
-    sourceNote = 'Market Odds only';
+    confidence = 'medium'; sourceNote = 'Market only';
   } else {
     target = { pH: 0.45, pD: 0.27, pA: 0.28 };
-    confidence = 'low';
-    sourceNote = 'Default prior (tidak ada data)';
+    confidence = 'low'; sourceNote = 'Default prior';
   }
 
   const {lamH, lamA} = fitLambdas(target.pH, target.pD, target.pA);
@@ -332,21 +235,16 @@ function predictFixture(fx){
   const p = markets(M);
 
   const scores = [];
-  for(let h=0;h<M.length;h++) for(let a=0;a<M[h].length;a++)
-    scores.push({ h, a, p: M[h][a] });
+  for(let h=0;h<M.length;h++) for(let a=0;a<M[h].length;a++) scores.push({h,a,p:M[h][a]});
   scores.sort((a,b)=> b.p - a.p);
 
   const valueBets = [];
   const testVB = (prob, odd, name) => {
-    if(!odd || odd <= 1) return;
+    if(!odd || odd<=1) return;
     const edge = prob*odd - 1;
     if(edge > 0.025){
       const kelly = (prob*odd - 1)/(odd - 1);
-      valueBets.push({
-        name, edge: +edge.toFixed(4), odds: +odd.toFixed(2),
-        fair: +(1/prob).toFixed(2), prob: +prob.toFixed(4),
-        stake: +(kelly*0.25*100).toFixed(2)
-      });
+      valueBets.push({name, edge:+edge.toFixed(4), odds:+odd.toFixed(2), fair:+(1/prob).toFixed(2), prob:+prob.toFixed(4), stake:+(kelly*0.25*100).toFixed(2)});
     }
   };
   testVB(p.pH, odds.home, 'HOME');
@@ -360,72 +258,18 @@ function predictFixture(fx){
     home: { id: home.id, name: home.name, logo: home.image_path },
     away: { id: away.id, name: away.name, logo: away.image_path },
     lambda: { home: +lamH.toFixed(3), away: +lamA.toFixed(3) },
-    probabilities: {
-      home: +p.pH.toFixed(4), draw: +p.pD.toFixed(4), away: +p.pA.toFixed(4),
-      over25: +p.pOver.toFixed(4), btts: +p.pBTTS.toFixed(4)
-    },
+    probabilities: { home:+p.pH.toFixed(4), draw:+p.pD.toFixed(4), away:+p.pA.toFixed(4), over25:+p.pOver.toFixed(4), btts:+p.pBTTS.toFixed(4) },
     sourceNote,
     topScores: scores.slice(0,8).map(s => ({ score: `${s.h}-${s.a}`, prob: +s.p.toFixed(4) })),
-    odds,
-    valueBets,
-    confidence
+    odds, valueBets, confidence
   };
 }
 
-/* ============================================================
-   DEMO DATA (fallback kalau API gagal total)
-   ============================================================ */
-function buildDemoFixtures(){
-  const now = Date.now();
-  const raw = [
-    { home:'Arsenal', away:'Chelsea', league:'Premier League', hpH:0.58, hpd:0.24, hpa:0.18, oh:1.75, od:3.7, oa:4.8, hours:4 },
-    { home:'Barcelona', away:'Real Madrid', league:'La Liga', hpH:0.42, hpd:0.28, hpa:0.30, oh:2.15, od:3.5, oa:3.25, hours:8 },
-    { home:'Bayern', away:'Dortmund', league:'Bundesliga', hpH:0.63, hpd:0.21, hpa:0.16, oh:1.55, od:4.2, oa:5.5, hours:22 },
-    { home:'PSG', away:'Marseille', league:'Ligue 1', hpH:0.65, hpd:0.20, hpa:0.15, oh:1.48, od:4.5, oa:6.0, hours:30 },
-    { home:'Inter', away:'Juventus', league:'Serie A', hpH:0.45, hpd:0.30, hpa:0.25, oh:2.05, od:3.2, oa:3.8, hours:48 },
-    { home:'Liverpool', away:'Man City', league:'Premier League', hpH:0.40, hpd:0.26, hpa:0.34, oh:2.35, od:3.5, oa:2.9, hours:55 },
-  ];
-  return raw.map((r, i) => {
-    const {lamH, lamA} = fitLambdas(r.hpH, r.hpd, r.hpa);
-    const M = dcMatrix(lamH, lamA);
-    const p = markets(M);
-    const scores = [];
-    for(let h=0;h<M.length;h++) for(let a=0;a<M[h].length;a++)
-      scores.push({ h, a, p: M[h][a] });
-    scores.sort((a,b)=> b.p - a.p);
-    const odds = { home: r.oh, draw: r.od, away: r.oa };
-    const vb = [];
-    const test = (pr, o, n) => { const e = pr*o-1; if(e>0.025) vb.push({name:n, edge:+e.toFixed(4), odds:o, fair:+(1/pr).toFixed(2), prob:+pr.toFixed(4), stake:+((pr*o-1)/(o-1)*0.25*100).toFixed(2)}); };
-    test(p.pH, odds.home, 'HOME');
-    test(p.pD, odds.draw, 'DRAW');
-    test(p.pA, odds.away, 'AWAY');
-    return {
-      id: 'demo-'+i,
-      starting_at: new Date(now + r.hours*3600000).toISOString(),
-      league: { name: r.league, logo: null },
-      home: { id: 100+i*2, name: r.home, logo: null },
-      away: { id: 101+i*2, name: r.away, logo: null },
-      lambda: { home: +lamH.toFixed(3), away: +lamA.toFixed(3) },
-      probabilities: {
-        home: +p.pH.toFixed(4), draw: +p.pD.toFixed(4), away: +p.pA.toFixed(4),
-        over25: +p.pOver.toFixed(4), btts: +p.pBTTS.toFixed(4)
-      },
-      sourceNote: 'DEMO DATA (API tidak dapat dijangkau)',
-      topScores: scores.slice(0,8).map(s => ({ score: `${s.h}-${s.a}`, prob: +s.p.toFixed(4) })),
-      odds,
-      valueBets: vb,
-      confidence: 'low'
-    };
-  });
-}
-
-/* ============================================================
+/* =========================================================
    UI
-   ============================================================ */
+   ========================================================= */
 const $ = id => document.getElementById(id);
 const pct = x => (x*100).toFixed(1)+'%';
-
-function setStatus(name){ $('statusText').textContent = `Data dari: ${name}`; }
 
 function fmtTime(iso){
   const d = new Date(iso), now = new Date();
@@ -439,39 +283,34 @@ function fmtTime(iso){
 function teamBadge(team, size='w-9 h-9'){
   const initials = (team.name||'?').slice(0,2).toUpperCase();
   const hue = (team.id || 200) % 360;
-  const fallbackStyle = `background: hsl(${hue}, 65%, 45%)`;
+  const bg = `hsl(${hue}, 65%, 45%)`;
   if(!team.logo){
-    return `<div class="${size} rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0" style="${fallbackStyle}">${initials}</div>`;
+    return `<div class="${size} rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0" style="background:${bg}">${initials}</div>`;
   }
-  return `<img src="${team.logo}" class="${size} rounded-full object-contain bg-slate-800 p-1 flex-shrink-0" onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect width=%2240%22 height=%2240%22 fill=%22hsl(${hue},65%25,45%25)%22/%3E%3Ctext x=%2220%22 y=%2226%22 text-anchor=%22middle%22 fill=%22white%22 font-size=%2214%22 font-weight=%22bold%22 font-family=%22sans%22%3E${initials}%3C/text%3E%3C/svg%3E'">`;
+  return `<img src="${team.logo}" class="${size} rounded-full object-contain bg-slate-800 p-1 flex-shrink-0" onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect width=%2240%22 height=%2240%22 fill=%22${encodeURIComponent(bg)}%22/%3E%3Ctext x=%2220%22 y=%2226%22 text-anchor=%22middle%22 fill=%22white%22 font-size=%2214%22 font-weight=%22bold%22%3E${initials}%3C/text%3E%3C/svg%3E'">`;
 }
 
 function confPill(c){
   const map = { high:['pill-high','HIGH'], medium:['pill-med','MED'], low:['pill-low','LOW'] };
   const [cls, lbl] = map[c] || map.low;
-  return `<span class="pill ${cls}">${lbl} CONF</span>`;
+  return `<span class="pill ${cls}">${lbl}</span>`;
 }
 
 function renderCard(fx){
   const p = fx.probabilities;
   const best = [
-    { k:'HOME', v:p.home },
-    { k:'DRAW', v:p.draw },
-    { k:'AWAY', v:p.away }
+    { k:'HOME', v:p.home }, { k:'DRAW', v:p.draw }, { k:'AWAY', v:p.away }
   ].sort((a,b)=> b.v - a.v)[0];
   const vb = fx.valueBets[0];
-  const isDemo = fx.sourceNote?.includes('DEMO');
 
   return `
   <div class="card rounded-2xl p-4 cursor-pointer" data-id="${fx.id}">
     <div class="flex items-center justify-between mb-3 text-xs">
       <div class="flex items-center gap-2 text-slate-400 min-w-0">
-        ${fx.league.logo ? `<img src="${fx.league.logo}" class="w-4 h-4 object-contain flex-shrink-0">` : ''}
         <span class="truncate">${fx.league.name || 'League'}</span>
       </div>
       <span class="text-slate-500 whitespace-nowrap">${fmtTime(fx.starting_at)}</span>
     </div>
-
     <div class="flex items-center gap-2 mb-4">
       <div class="flex items-center gap-2 flex-1 min-w-0">
         ${teamBadge(fx.home)}
@@ -483,11 +322,9 @@ function renderCard(fx){
         ${teamBadge(fx.away)}
       </div>
     </div>
-
     <div class="space-y-1.5 mb-3">
       ${['home','draw','away'].map((k,i)=>{
-        const label = ['HOME','DRAW','AWAY'][i];
-        const color = ['emerald','amber','red'][i];
+        const label=['HOME','DRAW','AWAY'][i], color=['emerald','amber','red'][i];
         return `
         <div class="flex items-center gap-2 text-xs">
           <span class="w-10 text-slate-400">${label}</span>
@@ -498,11 +335,10 @@ function renderCard(fx){
         </div>`;
       }).join('')}
     </div>
-
     <div class="flex items-center justify-between pt-3 border-t border-slate-800 text-xs">
       <div class="flex items-center gap-1.5">
         <span class="font-bold text-blue-400">🎯 ${best.k}</span>
-        ${isDemo ? `<span class="pill pill-demo">DEMO</span>` : confPill(fx.confidence)}
+        ${confPill(fx.confidence)}
       </div>
       ${vb ? `<span class="pill pill-high">💰 ${vb.name} +${(vb.edge*100).toFixed(1)}%</span>` : ''}
     </div>
@@ -520,33 +356,29 @@ function openModal(fx){
   $('modalContent').innerHTML = `
     <div class="flex items-start justify-between mb-4">
       <div>
-        <div class="text-xs text-slate-500 uppercase tracking-wider">${fx.league.name||''}</div>
+        <div class="text-xs text-slate-500 uppercase">${fx.league.name||''}</div>
         <div class="text-xl font-bold mt-1">${fx.home.name} <span class="text-slate-500 font-normal">vs</span> ${fx.away.name}</div>
         <div class="text-xs text-slate-400 mt-1">${new Date(fx.starting_at).toLocaleString('id-ID',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}</div>
       </div>
       <button id="closeModal" class="text-slate-400 hover:text-white text-2xl leading-none px-2">×</button>
     </div>
-
     <div class="bg-gradient-to-r from-blue-950/60 to-emerald-950/40 border border-blue-800/40 rounded-xl p-4 mb-4">
       <div class="text-xs text-slate-400 mb-1">Prediksi Utama</div>
       <div class="text-2xl font-bold text-${best.color}-400">${best.k} · ${pct(best.v)}</div>
-      <div class="text-xs text-slate-400 mt-1">Confidence: ${fx.confidence.toUpperCase()} · ${fx.sourceNote}</div>
+      <div class="text-xs text-slate-400 mt-1">${fx.confidence.toUpperCase()} · ${fx.sourceNote}</div>
     </div>
-
     <div class="grid grid-cols-3 gap-3 mb-4">
       ${['home','draw','away'].map((k,i)=>{
         const label=['HOME','DRAW','AWAY'][i], color=['emerald','amber','red'][i];
-        return `
-        <div class="rounded-lg p-3 bg-slate-800/40 border border-slate-700">
+        return `<div class="rounded-lg p-3 bg-slate-800/40 border border-slate-700">
           <div class="text-xs text-${color}-400 font-semibold mb-1">${label}</div>
           <div class="text-2xl font-bold text-${color}-400 metric-num">${pct(p[k])}</div>
         </div>`;
       }).join('')}
     </div>
-
     <div class="grid md:grid-cols-2 gap-4 mb-4">
       <div class="bg-slate-800/40 rounded-xl p-4">
-        <div class="text-xs text-slate-400 uppercase tracking-wider mb-2">Model Parameters</div>
+        <div class="text-xs text-slate-400 uppercase mb-2">Model</div>
         <div class="space-y-1.5 text-sm">
           <div class="flex justify-between"><span class="text-slate-400">λ Home</span><span class="metric-num font-semibold">${fx.lambda.home}</span></div>
           <div class="flex justify-between"><span class="text-slate-400">λ Away</span><span class="metric-num font-semibold">${fx.lambda.away}</span></div>
@@ -555,7 +387,7 @@ function openModal(fx){
         </div>
       </div>
       <div class="bg-slate-800/40 rounded-xl p-4">
-        <div class="text-xs text-slate-400 uppercase tracking-wider mb-2">Market Odds</div>
+        <div class="text-xs text-slate-400 uppercase mb-2">Odds</div>
         ${fx.odds.home ? `
           <div class="space-y-1.5 text-sm">
             <div class="flex justify-between"><span class="text-slate-400">Home</span><span class="metric-num font-semibold">${fx.odds.home}</span></div>
@@ -565,26 +397,24 @@ function openModal(fx){
         ` : `<div class="text-sm text-slate-500">Tidak tersedia</div>`}
       </div>
     </div>
-
     <div class="bg-slate-800/40 rounded-xl p-4 mb-4">
-      <div class="text-xs text-slate-400 uppercase tracking-wider mb-3">Top Score Predictions</div>
+      <div class="text-xs text-slate-400 uppercase mb-3">Top Skor</div>
       <div class="space-y-2">
         ${fx.topScores.map((s,i)=>`
           <div class="flex items-center gap-3 text-sm">
             <span class="w-5 text-slate-600 text-xs">#${i+1}</span>
             <span class="font-mono font-bold w-8">${s.score}</span>
             <div class="flex-1 h-2 bg-slate-900 rounded-full overflow-hidden">
-              <div class="h-full bg-gradient-to-r from-blue-500 to-emerald-400 bar-fill" style="width:${Math.min(100, s.prob*400)}%"></div>
+              <div class="h-full bg-gradient-to-r from-blue-500 to-emerald-400" style="width:${Math.min(100,s.prob*400)}%"></div>
             </div>
             <span class="text-xs metric-num text-slate-400 w-14 text-right">${(s.prob*100).toFixed(2)}%</span>
           </div>
         `).join('')}
       </div>
     </div>
-
     ${fx.valueBets.length ? `
       <div class="bg-emerald-950/30 border border-emerald-800/50 rounded-xl p-4">
-        <div class="text-xs text-emerald-400 uppercase tracking-wider mb-3">💰 Value Bets (EV+)</div>
+        <div class="text-xs text-emerald-400 uppercase mb-3">💰 Value Bets</div>
         <div class="space-y-2">
           ${fx.valueBets.map(v=>`
             <div class="flex items-center justify-between bg-slate-900/60 rounded-lg p-3">
@@ -601,63 +431,40 @@ function openModal(fx){
         </div>
       </div>
     ` : ''}
-
-    <div class="mt-4 text-xs text-slate-500 text-center">
-      ⚠️ Prediksi statistik dengan Dixon-Coles correction. Bukan jaminan hasil.
-    </div>
+    <div class="mt-4 text-xs text-slate-500 text-center">⚠️ Prediksi statistik, bukan jaminan.</div>
   `;
-
   $('modal').classList.remove('hidden');
   document.body.style.overflow = 'hidden';
   $('closeModal').onclick = closeModal;
-  $('modal').onclick = e => { if(e.target.id === 'modal') closeModal(); };
+  $('modal').onclick = e => { if(e.target.id==='modal') closeModal(); };
 }
+function closeModal(){ $('modal').classList.add('hidden'); document.body.style.overflow=''; }
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeModal(); });
 
-function closeModal(){
-  $('modal').classList.add('hidden');
-  document.body.style.overflow = '';
-}
-document.addEventListener('keydown', e => { if(e.key === 'Escape') closeModal(); });
-
-/* ============================================================
-   MAIN FLOW
-   ============================================================ */
+/* =========================================================
+   MAIN
+   ========================================================= */
 let fixturesData = [];
 
-async function loadFixtures(useDemo = false){
+async function loadFixtures(){
   $('loading').classList.remove('hidden');
   $('grid').classList.add('hidden');
   $('empty').classList.add('hidden');
   $('error').classList.add('hidden');
-  $('demoBanner').classList.add('hidden');
   $('status').classList.remove('hidden');
   $('statusText').textContent = 'Menarik fixture dari Sportmonks…';
-  $('refreshBtn').disabled = true;
 
   try {
-    if(useDemo) throw new Error('demo');
-
     const days = +$('daysSelect').value || 3;
     const from = new Date().toISOString().slice(0,10);
     const to = new Date(Date.now() + days*86400000).toISOString().slice(0,10);
 
     let fixtures;
-    // Try include variants — turun kualitas jika add-on tidak aktif
-    const includes = [
-      'participants;league;predictions;odds',
-      'participants;league;predictions',
-      'participants;league;odds',
-      'participants;league'
-    ];
+    const includes = ['participants;league;predictions;odds','participants;league;predictions','participants;league;odds','participants;league'];
     let lastErr;
     for(const inc of includes){
-      try {
-        fixtures = await smFetch(`/fixtures/between/${from}/${to}`, { include: inc, per_page: 50 });
-        if(Array.isArray(fixtures)) break;
-      } catch(e){
-        lastErr = e;
-        if(e.message.includes('Token')) throw e;
-      }
+      try { fixtures = await smFetch(`/fixtures/between/${from}/${to}`, { include: inc, per_page: 50 }); if(Array.isArray(fixtures)) break; }
+      catch(e){ lastErr = e; }
     }
     if(!fixtures) throw lastErr || new Error('Gagal ambil fixture');
 
@@ -668,38 +475,23 @@ async function loadFixtures(useDemo = false){
     for(const fx of future){
       const p = predictFixture(fx);
       if(p) processed.push(p);
-      if(processed.length % 10 === 0) await new Promise(r => setTimeout(r, 0));
     }
-    processed.sort((a,b)=>{
-      const c = { high:0, medium:1, low:2 };
-      return c[a.confidence] - c[b.confidence] || new Date(a.starting_at) - new Date(b.starting_at);
-    });
+    const ord = {high:0, medium:1, low:2};
+    processed.sort((a,b)=> ord[a.confidence]-ord[b.confidence] || new Date(a.starting_at)-new Date(b.starting_at));
     fixturesData = processed;
 
     $('loading').classList.add('hidden');
     $('status').classList.add('hidden');
     $('lastUpdate').textContent = '🕒 ' + new Date().toLocaleTimeString('id-ID');
-    $('refreshBtn').disabled = false;
 
-    if(!processed.length){
-      $('empty').classList.remove('hidden');
-      return;
-    }
+    if(!processed.length){ $('empty').classList.remove('hidden'); return; }
     renderGrid(processed);
-
   } catch(e){
     console.error(e);
     $('loading').classList.add('hidden');
     $('status').classList.add('hidden');
-    $('refreshBtn').disabled = false;
-
-    // Demo fallback
-    $('demoBanner').classList.remove('hidden');
-    fixturesData = buildDemoFixtures();
-    renderGrid(fixturesData);
     $('error').classList.remove('hidden');
-    $('error').innerHTML = `<div class="font-semibold mb-1">⚠️ API Error</div><div class="text-xs whitespace-pre-wrap">${(e.message||'').slice(0,400)}</div>`;
-    $('lastUpdate').textContent = '🕒 DEMO MODE';
+    $('error').innerHTML = `<div class="font-semibold mb-1">⚠️ Error</div><div class="text-xs whitespace-pre-wrap">${(e.message||'').slice(0,500)}</div>`;
   }
 }
 
@@ -708,19 +500,15 @@ function renderGrid(list){
   $('grid').classList.remove('hidden');
   $('grid').querySelectorAll('[data-id]').forEach(el => {
     el.addEventListener('click', () => {
-      const fx = fixturesData.find(f => f.id === el.dataset.id || String(f.id) === el.dataset.id);
+      const fx = fixturesData.find(f => String(f.id) === el.dataset.id);
       if(fx) openModal(fx);
     });
   });
 }
 
 $('daysSelect').addEventListener('change', () => loadFixtures());
-$('refreshBtn').addEventListener('click', () => {
-  CACHE.clear();
-  loadFixtures();
-});
+$('refreshBtn').addEventListener('click', () => { CACHE.clear(); loadFixtures(); });
 
-// Auto-load
 loadFixtures();
 </script>
 </body>
