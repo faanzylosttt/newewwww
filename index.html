@@ -14,6 +14,7 @@
   .pill-high { background: #10b98122; color: #34d399; }
   .pill-med { background: #f59e0b22; color: #fbbf24; }
   .pill-low { background: #ef444422; color: #f87171; }
+  .pill-demo { background: #8b5cf622; color: #a78bfa; }
   .bar-fill { transition: width .6s cubic-bezier(.4,0,.2,1); }
   @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
   @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
@@ -21,13 +22,13 @@
   .modal-box { animation: slideUp .2s; }
   .skeleton { background: linear-gradient(90deg, #1f2937 25%, #374151 50%, #1f2937 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
   @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
-  input:focus, select:focus, button:focus { outline: 2px solid #3b82f6; outline-offset: 1px; }
   .metric-num { font-variant-numeric: tabular-nums; }
+  .spin { animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
 </style>
 </head>
 <body class="min-h-screen">
 
-<!-- HEADER -->
 <header class="border-b border-slate-800 bg-slate-950/80 backdrop-blur sticky top-0 z-40">
   <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
     <div class="flex items-center gap-3">
@@ -37,65 +38,55 @@
         <div class="text-xs text-slate-500">Dixon-Coles · Predictions Blend · Value Bet</div>
       </div>
     </div>
-    <div class="text-xs text-slate-500 hidden sm:flex items-center gap-2">
+    <div class="text-xs text-slate-500 flex items-center gap-2">
       <span id="lastUpdate"></span>
-      <button id="refreshBtn" class="hidden px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">↻ Refresh</button>
+      <button id="refreshBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 transition disabled:opacity-50">↻ Refresh</button>
     </div>
   </div>
 </header>
 
 <main class="max-w-7xl mx-auto px-4 py-6">
 
-  <!-- SETUP PANEL -->
-  <section id="setup" class="card rounded-2xl p-5 mb-6">
-    <h2 class="font-bold mb-3 flex items-center gap-2">🔑 <span>Setup</span></h2>
-    <div class="grid md:grid-cols-[1fr_auto_auto] gap-3 items-end">
-      <div>
-        <label class="text-xs text-slate-400 block mb-1">Sportmonks API Token</label>
-        <input id="tokenInput" type="password" placeholder="Tempel token di sini…" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm">
-      </div>
-      <div>
-        <label class="text-xs text-slate-400 block mb-1">Hari ke depan</label>
-        <select id="daysSelect" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm">
-          <option value="1">1 hari</option>
-          <option value="3" selected>3 hari</option>
-          <option value="7">7 hari</option>
-        </select>
-      </div>
-      <button id="loadBtn" class="px-6 py-2 rounded-lg bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 font-semibold whitespace-nowrap">🚀 Analisa</button>
+  <div class="flex items-center justify-between mb-5">
+    <div>
+      <h1 class="text-2xl font-bold">Fixture Mendatang</h1>
+      <p class="text-sm text-slate-400">Klik kartu untuk analisis lengkap</p>
     </div>
-    <p class="text-xs text-slate-500 mt-3">
-      Token disimpan di <code class="bg-slate-800 px-1 rounded">localStorage</code> browser (tidak dikirim ke server mana pun). Karena single-file, request pakai CORS proxy publik bila Sportmonks blokir direct fetch.
-    </p>
-  </section>
+    <select id="daysSelect" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm">
+      <option value="1">1 hari</option>
+      <option value="3" selected>3 hari</option>
+      <option value="7">7 hari</option>
+    </select>
+  </div>
 
-  <!-- STATUS -->
-  <div id="status" class="hidden bg-blue-950/30 border border-blue-800/50 rounded-xl p-4 mb-4 text-sm text-blue-300"></div>
+  <div id="status" class="hidden bg-blue-950/30 border border-blue-800/50 rounded-xl p-4 mb-4 text-sm text-blue-300 flex items-center gap-3">
+    <div class="spin w-4 h-4 border-2 border-blue-400 border-t-transparent rounded-full"></div>
+    <span id="statusText">Memuat…</span>
+  </div>
+
   <div id="error" class="hidden bg-red-950/30 border border-red-800/50 rounded-xl p-4 mb-4 text-sm text-red-300"></div>
 
-  <!-- LOADING -->
-  <div id="loading" class="hidden grid md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
-    <div class="card rounded-2xl p-5 h-44 skeleton"></div>
-    <div class="card rounded-2xl p-5 h-44 skeleton"></div>
-    <div class="card rounded-2xl p-5 h-44 skeleton"></div>
+  <div id="demoBanner" class="hidden bg-purple-950/30 border border-purple-800/50 rounded-xl p-4 mb-4 text-sm text-purple-200">
+    <div class="font-semibold mb-1">📺 DEMO MODE</div>
+    <div class="text-xs">API Sportmonks tidak bisa dijangkau (CORS/network). Menampilkan data demo supaya UI tetap bisa di-explore. Cek koneksi internet atau coba browser lain.</div>
+  </div>
+
+  <div id="loading" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
     <div class="card rounded-2xl p-5 h-44 skeleton"></div>
     <div class="card rounded-2xl p-5 h-44 skeleton"></div>
     <div class="card rounded-2xl p-5 h-44 skeleton"></div>
   </div>
 
-  <!-- EMPTY -->
   <div id="empty" class="hidden text-center py-20">
     <div class="text-6xl mb-3">📭</div>
     <div class="text-lg font-semibold mb-1">Tidak ada fixture</div>
-    <div class="text-sm text-slate-400">Coba perluas rentang hari atau cek koneksi API</div>
+    <div class="text-sm text-slate-400">Coba perluas rentang hari atau klik Refresh</div>
   </div>
 
-  <!-- GRID -->
   <div id="grid" class="hidden grid md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
 
 </main>
 
-<!-- MODAL -->
 <div id="modal" class="hidden fixed inset-0 z-50 modal-bg overflow-y-auto p-4">
   <div class="modal-box max-w-3xl mx-auto my-8 bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl">
     <div id="modalContent" class="p-6"></div>
@@ -104,64 +95,67 @@
 
 <script>
 /* ============================================================
-   PREDICTION ENGINE
-   Dixon-Coles · Reverse-fit Poisson · Market Blend
+   CONFIG
    ============================================================ */
+const SM_TOKEN = 'e7QWHAxnrPoTtzIWb5FPWRjCCoSGQ86DPLgmzxkqz8fF6o1JdU0yQD9AkLRg';
+const SM_BASE = 'https://api.sportmonks.com/v3/football';
+const CACHE = new Map();
 
-const factCache = {0:1, 1:1};
-function fact(n){ if(factCache[n]) return factCache[n]; let r=1; for(let i=2;i<=n;i++) r*=i; return factCache[n]=r; }
-function poisson(k,l){ return Math.pow(l,k)*Math.exp(-l)/fact(k); }
+/* ============================================================
+   PREDICTION ENGINE
+   ============================================================ */
+const fCache = {0:1, 1:1};
+const fact = n => { if(fCache[n]) return fCache[n]; let r=1; for(let i=2;i<=n;i++) r*=i; return fCache[n]=r; };
+const pois = (k,l) => Math.pow(l,k)*Math.exp(-l)/fact(k);
 
 function marketsFast(lamH, lamA, MAX=6){
-  let pH=0,pD=0,pA=0,pOver=0,pBTTS=0;
+  let pH=0, pD=0, pA=0;
   for(let h=0;h<=MAX;h++){
-    const ph = poisson(h,lamH);
+    const ph = pois(h, lamH);
     for(let a=0;a<=MAX;a++){
-      const p = ph*poisson(a,lamA);
-      if(h>a)pH+=p; else if(h===a)pD+=p; else pA+=p;
-      if(h+a>2.5)pOver+=p;
-      if(h>0&&a>0)pBTTS+=p;
+      const p = ph*pois(a, lamA);
+      if(h>a) pH+=p; else if(h===a) pD+=p; else pA+=p;
     }
   }
-  return {pH,pD,pA,pOver,pBTTS};
+  return {pH, pD, pA};
 }
 
 function dcMatrix(lamH, lamA, rho=-0.05){
   const MAX=8;
-  const M=Array.from({length:MAX+1},()=>Array(MAX+1).fill(0));
+  const M = Array.from({length:MAX+1},()=>Array(MAX+1).fill(0));
   for(let h=0;h<=MAX;h++) for(let a=0;a<=MAX;a++){
-    let p = poisson(h,lamH)*poisson(a,lamA);
-    let tau=1;
+    let p = pois(h,lamH)*pois(a,lamA);
+    let tau = 1;
     if(h===0&&a===0) tau = 1 - lamH*lamA*rho;
     else if(h===0&&a===1) tau = 1 + lamH*rho;
     else if(h===1&&a===0) tau = 1 + lamA*rho;
     else if(h===1&&a===1) tau = 1 - rho;
     M[h][a] = Math.max(0, p*tau);
   }
-  const total = M.flat().reduce((s,x)=>s+x,0);
-  return M.map(r=>r.map(x=>x/total));
+  const total = M.flat().reduce((s,x)=>s+x, 0);
+  return M.map(r => r.map(x => x/total));
 }
 
 function markets(M){
   let pH=0,pD=0,pA=0,pOver=0,pBTTS=0;
   for(let h=0;h<M.length;h++) for(let a=0;a<M[h].length;a++){
-    const p=M[h][a];
-    if(h>a)pH+=p; else if(h===a)pD+=p; else pA+=p;
-    if(h+a>2.5)pOver+=p;
-    if(h>0&&a>0)pBTTS+=p;
+    const p = M[h][a];
+    if(h>a) pH+=p; else if(h===a) pD+=p; else pA+=p;
+    if(h+a>2.5) pOver+=p;
+    if(h>0&&a>0) pBTTS+=p;
   }
-  return {pH,pD,pA,pOver,pBTTS};
+  return {pH, pD, pA, pOver, pBTTS};
 }
 
-/* Iterative reverse-fit: find λh, λa whose Poisson matches target pH/pD/pA */
+// Iteratively fit λh, λa to match target pH/pD/pA
 function fitLambdas(pH, pD, pA){
   let lamH=1.3, lamA=1.0;
-  for(let i=0;i<40;i++){
+  for(let i=0;i<50;i++){
     const p = marketsFast(lamH, lamA);
     const dH = pH - p.pH, dA = pA - p.pA;
-    if(Math.abs(dH)<0.003 && Math.abs(dA)<0.003) break;
-    lamH += dH*1.3;
-    lamA += dA*1.3;
+    if(Math.abs(dH)<0.002 && Math.abs(dA)<0.002) break;
+    lamH += dH*1.4;
+    lamA += dA*1.4;
     lamH = Math.max(0.2, Math.min(4.5, lamH));
     lamA = Math.max(0.2, Math.min(4.5, lamA));
   }
@@ -169,84 +163,126 @@ function fitLambdas(pH, pD, pA){
 }
 
 /* ============================================================
-   API CLIENT (direct + multi-proxy fallback)
+   FETCH LAYER (direct + multi-proxy parallel race)
    ============================================================ */
-
-const apiCache = new Map();
-
-function getToken(){ return localStorage.getItem('sm_token')||''; }
-function saveToken(t){ localStorage.setItem('sm_token', t); }
-
-async function smFetch(path, params={}){
-  const token = getToken();
-  if(!token) throw new Error('Token belum diisi');
-  const qs = new URLSearchParams({ api_token: token, ...params }).toString();
-  const url = `https://api.sportmonks.com/v3/football${path}?${qs}`;
-  if(apiCache.has(url)) return apiCache.get(url);
-
-  let data, lastErr;
-
-  // 1) direct
-  try{
-    const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
-    if(res.ok){ data = (await res.json()).data; }
-    else { const t = await res.text(); throw new Error(`HTTP ${res.status}: ${t.slice(0,200)}`); }
-  } catch(e){
-    lastErr = e;
-    // 2) proxies fallback
-    const proxies = [
-      u => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`,
-      u => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
-      u => `https://corsproxy.io/?${encodeURIComponent(u)}`,
-    ];
-    for(const p of proxies){
-      try{
-        const res = await fetch(p(url));
-        if(!res.ok) continue;
-        const j = await res.json();
-        if(j.data !== undefined){ data = j.data; break; }
-      } catch(_){}
+async function timeoutFetch(url, ms){
+  const ctrl = new AbortController();
+  const t = setTimeout(()=>ctrl.abort(), ms);
+  try {
+    const res = await fetch(url, {
+      signal: ctrl.signal,
+      mode: 'cors',
+      credentials: 'omit',
+      headers: { 'Accept': 'application/json' }
+    });
+    clearTimeout(t);
+    if(res.status === 401 || res.status === 403){
+      const e = new Error(`Token ditolak (HTTP ${res.status})`);
+      e.isAuth = true;
+      throw e;
     }
-    if(data === undefined) throw new Error(`Semua fetch gagal. Error: ${lastErr.message}`);
+    if(!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+function extractData(j){
+  if(j?.data !== undefined) return j.data;
+  if(j?.contents) {
+    try { const p = JSON.parse(j.contents); if(p?.data !== undefined) return p.data; } catch {}
+  }
+  if(Array.isArray(j)) return j;
+  if(j?.message) {
+    if(/auth|token/i.test(j.message)) { const e = new Error(j.message); e.isAuth = true; throw e; }
+    if(/rate/i.test(j.message)) { const e = new Error('Rate limit: '+j.message); e.isRate = true; throw e; }
+  }
+  throw new Error('Response tidak berisi field data');
+}
+
+async function smFetch(path, params){
+  const qs = new URLSearchParams({ api_token: SM_TOKEN, ...params }).toString();
+  const url = `${SM_BASE}${path}?${qs}`;
+  if(CACHE.has(url)) return CACHE.get(url);
+
+  // 1. Direct
+  try {
+    const j = await timeoutFetch(url, 8000);
+    const data = extractData(j);
+    CACHE.set(url, data);
+    setStatus('direct');
+    return data;
+  } catch(e){
+    if(e.isAuth) throw e;
+    console.log('direct failed:', e.message);
   }
 
-  apiCache.set(url, data);
-  return data;
+  // 2. Proxies in parallel (race)
+  const proxies = [
+    { name: 'codetabs',  url: u => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}` },
+    { name: 'allorigins',url: u => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}` },
+    { name: 'corsproxy', url: u => `https://corsproxy.io/?url=${encodeURIComponent(u)}` },
+    { name: 'cors.lol',  url: u => `https://api.cors.lol/?url=${encodeURIComponent(u)}` },
+    { name: 'thingproxy',url: u => `https://thingproxy.freeboard.io/fetch/${u}` },
+  ];
+
+  const races = proxies.map(p =>
+    timeoutFetch(p.url(url), 20000)
+      .then(j => {
+        const data = extractData(j);
+        return { name: p.name, data };
+      })
+      .catch(e => { throw new Error(`${p.name}: ${e.message}`); })
+  );
+
+  const results = await Promise.allSettled(races);
+  for(const r of results){
+    if(r.status === 'fulfilled'){
+      CACHE.set(url, r.value.data);
+      setStatus(r.value.name);
+      return r.value.data;
+    }
+  }
+  const errs = results.map(r => r.reason?.message).filter(Boolean);
+  if(errs.some(m => /token|auth/i.test(m))){
+    throw new Error('❌ Token tidak valid / expired. Regenerate di dashboard Sportmonks.');
+  }
+  if(errs.some(m => /rate/i.test(m))){
+    throw new Error('⏱ Rate limit tercapai. Tunggu 60 detik lalu Refresh.');
+  }
+  throw new Error(`Semua jalur gagal:\n${errs.join('\n')}`);
 }
 
 /* ============================================================
-   EXTRACTION HELPERS
+   EXTRACTION
    ============================================================ */
-
-function extractOdds(oddsList){
-  const out = { home: null, draw: null, away: null };
-  if(!Array.isArray(oddsList)) return out;
-  const m1x2 = oddsList.filter(o => o.market_id === 1);
-  // latest first
+function extractOdds(list){
+  const out = { home:null, draw:null, away:null };
+  if(!Array.isArray(list)) return out;
+  const m1x2 = list.filter(o => o.market_id === 1);
   m1x2.sort((a,b)=> new Date(b.last_update||0) - new Date(a.last_update||0));
   for(const o of m1x2){
     const lbl = (o.label||'').toLowerCase().trim();
-    const val = parseFloat(o.value);
-    if(!val || val <= 1) continue;
-    if((lbl.includes('home') || lbl === '1' || lbl === 'home win') && !out.home) out.home = val;
-    else if((lbl.includes('draw') || lbl === 'x' || lbl === 'draw') && !out.draw) out.draw = val;
-    else if((lbl.includes('away') || lbl === '2' || lbl === 'away win') && !out.away) out.away = val;
+    const v = parseFloat(o.value);
+    if(!v || v <= 1) continue;
+    if((lbl.includes('home')||lbl==='1') && !out.home) out.home = v;
+    else if((lbl.includes('draw')||lbl==='x') && !out.draw) out.draw = v;
+    else if((lbl.includes('away')||lbl==='2') && !out.away) out.away = v;
   }
   return out;
 }
 
-function extractPredictions(predList){
-  if(!Array.isArray(predList)) return null;
-  // find FULLTIME_RESULT prediction
-  const p = predList.find(x =>
+function extractPred(list){
+  if(!Array.isArray(list)) return null;
+  const p = list.find(x =>
     x.type?.developer_name === 'FULLTIME_RESULT' ||
     x.type_id === 237 ||
-    (x.type?.name || '').toLowerCase().includes('fulltime')
+    (x.type?.name||'').toLowerCase().includes('fulltime')
   );
   if(p?.predictions){
-    const pr = p.predictions;
-    const h = parseFloat(pr.home), d = parseFloat(pr.draw), a = parseFloat(pr.away);
-    if(h && d && a && (h+d+a) > 0){
+    const h=parseFloat(p.predictions.home), d=parseFloat(p.predictions.draw), a=parseFloat(p.predictions.away);
+    if(h && d && a){
       const sum = h+d+a;
       return { pH: h/sum, pD: d/sum, pA: a/sum };
     }
@@ -255,23 +291,19 @@ function extractPredictions(predList){
 }
 
 /* ============================================================
-   PREDICTION PIPELINE
+   PREDICT ONE FIXTURE
    ============================================================ */
-
 function predictFixture(fx){
   const home = fx.participants?.find(p => p.meta?.location === 'home');
   const away = fx.participants?.find(p => p.meta?.location === 'away');
   if(!home || !away) return null;
 
   const odds = extractOdds(fx.odds || []);
-  const pred = extractPredictions(fx.predictions || []);
-
-  // Determine target probs
-  let target, confidence, sourceNote;
+  const pred = extractPred(fx.predictions || []);
   const hasOdds = odds.home && odds.draw && odds.away;
 
+  let target, confidence, sourceNote;
   if(pred && hasOdds){
-    // blend predictions + market (50/50)
     const sum = 1/odds.home + 1/odds.draw + 1/odds.away;
     target = {
       pH: pred.pH*0.5 + (1/odds.home/sum)*0.5,
@@ -279,37 +311,34 @@ function predictFixture(fx){
       pA: pred.pA*0.5 + (1/odds.away/sum)*0.5
     };
     confidence = 'high';
-    sourceNote = 'Sportmonks Predictions + Market Odds';
+    sourceNote = 'Sportmonks Predictions + Market Odds (blend 50/50)';
   } else if(pred){
     target = pred;
     confidence = 'medium';
-    sourceNote = 'Sportmonks Predictions';
+    sourceNote = 'Sportmonks Predictions only';
   } else if(hasOdds){
     const sum = 1/odds.home + 1/odds.draw + 1/odds.away;
-    target = { pH: 1/odds.home/sum, pD: 1/odds.draw/sum, pA: 1/odds.away/sum };
+    target = { pH: (1/odds.home)/sum, pD: (1/odds.draw)/sum, pA: (1/odds.away)/sum };
     confidence = 'medium';
-    sourceNote = 'Market Odds Only';
+    sourceNote = 'Market Odds only';
   } else {
     target = { pH: 0.45, pD: 0.27, pA: 0.28 };
     confidence = 'low';
-    sourceNote = 'Default prior (no data)';
+    sourceNote = 'Default prior (tidak ada data)';
   }
 
-  // Reverse-fit λ to target
-  const { lamH, lamA } = fitLambdas(target.pH, target.pD, target.pA);
+  const {lamH, lamA} = fitLambdas(target.pH, target.pD, target.pA);
   const M = dcMatrix(lamH, lamA);
   const p = markets(M);
 
-  // Top scores
   const scores = [];
-  for(let h=0; h<M.length; h++) for(let a=0; a<M[h].length; a++)
+  for(let h=0;h<M.length;h++) for(let a=0;a<M[h].length;a++)
     scores.push({ h, a, p: M[h][a] });
   scores.sort((a,b)=> b.p - a.p);
 
-  // Value bets vs market odds
   const valueBets = [];
   const testVB = (prob, odd, name) => {
-    if(!odd || odd<=1) return;
+    if(!odd || odd <= 1) return;
     const edge = prob*odd - 1;
     if(edge > 0.025){
       const kelly = (prob*odd - 1)/(odd - 1);
@@ -335,7 +364,6 @@ function predictFixture(fx){
       home: +p.pH.toFixed(4), draw: +p.pD.toFixed(4), away: +p.pA.toFixed(4),
       over25: +p.pOver.toFixed(4), btts: +p.pBTTS.toFixed(4)
     },
-    target,
     sourceNote,
     topScores: scores.slice(0,8).map(s => ({ score: `${s.h}-${s.a}`, prob: +s.p.toFixed(4) })),
     odds,
@@ -345,16 +373,65 @@ function predictFixture(fx){
 }
 
 /* ============================================================
-   UI HELPERS
+   DEMO DATA (fallback kalau API gagal total)
    ============================================================ */
+function buildDemoFixtures(){
+  const now = Date.now();
+  const raw = [
+    { home:'Arsenal', away:'Chelsea', league:'Premier League', hpH:0.58, hpd:0.24, hpa:0.18, oh:1.75, od:3.7, oa:4.8, hours:4 },
+    { home:'Barcelona', away:'Real Madrid', league:'La Liga', hpH:0.42, hpd:0.28, hpa:0.30, oh:2.15, od:3.5, oa:3.25, hours:8 },
+    { home:'Bayern', away:'Dortmund', league:'Bundesliga', hpH:0.63, hpd:0.21, hpa:0.16, oh:1.55, od:4.2, oa:5.5, hours:22 },
+    { home:'PSG', away:'Marseille', league:'Ligue 1', hpH:0.65, hpd:0.20, hpa:0.15, oh:1.48, od:4.5, oa:6.0, hours:30 },
+    { home:'Inter', away:'Juventus', league:'Serie A', hpH:0.45, hpd:0.30, hpa:0.25, oh:2.05, od:3.2, oa:3.8, hours:48 },
+    { home:'Liverpool', away:'Man City', league:'Premier League', hpH:0.40, hpd:0.26, hpa:0.34, oh:2.35, od:3.5, oa:2.9, hours:55 },
+  ];
+  return raw.map((r, i) => {
+    const {lamH, lamA} = fitLambdas(r.hpH, r.hpd, r.hpa);
+    const M = dcMatrix(lamH, lamA);
+    const p = markets(M);
+    const scores = [];
+    for(let h=0;h<M.length;h++) for(let a=0;a<M[h].length;a++)
+      scores.push({ h, a, p: M[h][a] });
+    scores.sort((a,b)=> b.p - a.p);
+    const odds = { home: r.oh, draw: r.od, away: r.oa };
+    const vb = [];
+    const test = (pr, o, n) => { const e = pr*o-1; if(e>0.025) vb.push({name:n, edge:+e.toFixed(4), odds:o, fair:+(1/pr).toFixed(2), prob:+pr.toFixed(4), stake:+((pr*o-1)/(o-1)*0.25*100).toFixed(2)}); };
+    test(p.pH, odds.home, 'HOME');
+    test(p.pD, odds.draw, 'DRAW');
+    test(p.pA, odds.away, 'AWAY');
+    return {
+      id: 'demo-'+i,
+      starting_at: new Date(now + r.hours*3600000).toISOString(),
+      league: { name: r.league, logo: null },
+      home: { id: 100+i*2, name: r.home, logo: null },
+      away: { id: 101+i*2, name: r.away, logo: null },
+      lambda: { home: +lamH.toFixed(3), away: +lamA.toFixed(3) },
+      probabilities: {
+        home: +p.pH.toFixed(4), draw: +p.pD.toFixed(4), away: +p.pA.toFixed(4),
+        over25: +p.pOver.toFixed(4), btts: +p.pBTTS.toFixed(4)
+      },
+      sourceNote: 'DEMO DATA (API tidak dapat dijangkau)',
+      topScores: scores.slice(0,8).map(s => ({ score: `${s.h}-${s.a}`, prob: +s.p.toFixed(4) })),
+      odds,
+      valueBets: vb,
+      confidence: 'low'
+    };
+  });
+}
 
+/* ============================================================
+   UI
+   ============================================================ */
 const $ = id => document.getElementById(id);
 const pct = x => (x*100).toFixed(1)+'%';
+
+function setStatus(name){ $('statusText').textContent = `Data dari: ${name}`; }
 
 function fmtTime(iso){
   const d = new Date(iso), now = new Date();
   const diff = (d-now)/1000;
-  if(diff < 3600) return `dalam ${Math.max(0,Math.round(diff/60))}m`;
+  if(diff < 0) return 'sudah lewat';
+  if(diff < 3600) return `dalam ${Math.max(1,Math.round(diff/60))}m`;
   if(diff < 86400) return `dalam ${Math.round(diff/3600)}j`;
   return d.toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 }
@@ -364,20 +441,15 @@ function teamBadge(team, size='w-9 h-9'){
   const hue = (team.id || 200) % 360;
   const fallbackStyle = `background: hsl(${hue}, 65%, 45%)`;
   if(!team.logo){
-    return `<div class="${size} rounded-full flex items-center justify-center text-white text-xs font-bold" style="${fallbackStyle}">${initials}</div>`;
+    return `<div class="${size} rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0" style="${fallbackStyle}">${initials}</div>`;
   }
-  return `<img src="${team.logo}" class="${size} rounded-full object-contain bg-slate-800 p-1" onerror="this.onerror=null;this.style.display='none';this.nextElementSibling.style.display='flex'">
-    <div class="${size} rounded-full hidden items-center justify-center text-white text-xs font-bold" style="${fallbackStyle}">${initials}</div>`;
+  return `<img src="${team.logo}" class="${size} rounded-full object-contain bg-slate-800 p-1 flex-shrink-0" onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect width=%2240%22 height=%2240%22 fill=%22hsl(${hue},65%25,45%25)%22/%3E%3Ctext x=%2220%22 y=%2226%22 text-anchor=%22middle%22 fill=%22white%22 font-size=%2214%22 font-weight=%22bold%22 font-family=%22sans%22%3E${initials}%3C/text%3E%3C/svg%3E'">`;
 }
 
 function confPill(c){
-  const map = {
-    high: ['pill-high', 'HIGH'],
-    medium: ['pill-med', 'MED'],
-    low: ['pill-low', 'LOW']
-  };
-  const [cls, label] = map[c] || map.low;
-  return `<span class="pill ${cls}">${label} CONF</span>`;
+  const map = { high:['pill-high','HIGH'], medium:['pill-med','MED'], low:['pill-low','LOW'] };
+  const [cls, lbl] = map[c] || map.low;
+  return `<span class="pill ${cls}">${lbl} CONF</span>`;
 }
 
 function renderCard(fx){
@@ -388,12 +460,13 @@ function renderCard(fx){
     { k:'AWAY', v:p.away }
   ].sort((a,b)=> b.v - a.v)[0];
   const vb = fx.valueBets[0];
+  const isDemo = fx.sourceNote?.includes('DEMO');
 
   return `
   <div class="card rounded-2xl p-4 cursor-pointer" data-id="${fx.id}">
     <div class="flex items-center justify-between mb-3 text-xs">
       <div class="flex items-center gap-2 text-slate-400 min-w-0">
-        ${fx.league.logo ? `<img src="${fx.league.logo}" class="w-4 h-4 object-contain flex-shrink-0" onerror="this.style.display='none'">` : ''}
+        ${fx.league.logo ? `<img src="${fx.league.logo}" class="w-4 h-4 object-contain flex-shrink-0">` : ''}
         <span class="truncate">${fx.league.name || 'League'}</span>
       </div>
       <span class="text-slate-500 whitespace-nowrap">${fmtTime(fx.starting_at)}</span>
@@ -404,7 +477,7 @@ function renderCard(fx){
         ${teamBadge(fx.home)}
         <span class="font-semibold text-sm truncate">${fx.home.name}</span>
       </div>
-      <span class="text-slate-500 text-xs">vs</span>
+      <span class="text-slate-500 text-xs flex-shrink-0">vs</span>
       <div class="flex items-center gap-2 flex-1 min-w-0 justify-end text-right">
         <span class="font-semibold text-sm truncate">${fx.away.name}</span>
         ${teamBadge(fx.away)}
@@ -427,11 +500,11 @@ function renderCard(fx){
     </div>
 
     <div class="flex items-center justify-between pt-3 border-t border-slate-800 text-xs">
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-1.5">
         <span class="font-bold text-blue-400">🎯 ${best.k}</span>
-        ${confPill(fx.confidence)}
+        ${isDemo ? `<span class="pill pill-demo">DEMO</span>` : confPill(fx.confidence)}
       </div>
-      ${vb ? `<span class="pill pill-high">💰 VALUE ${vb.name}</span>` : ''}
+      ${vb ? `<span class="pill pill-high">💰 ${vb.name} +${(vb.edge*100).toFixed(1)}%</span>` : ''}
     </div>
   </div>`;
 }
@@ -447,7 +520,7 @@ function openModal(fx){
   $('modalContent').innerHTML = `
     <div class="flex items-start justify-between mb-4">
       <div>
-        <div class="text-xs text-slate-500 uppercase tracking-wider">${fx.league.name || ''}</div>
+        <div class="text-xs text-slate-500 uppercase tracking-wider">${fx.league.name||''}</div>
         <div class="text-xl font-bold mt-1">${fx.home.name} <span class="text-slate-500 font-normal">vs</span> ${fx.away.name}</div>
         <div class="text-xs text-slate-400 mt-1">${new Date(fx.starting_at).toLocaleString('id-ID',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}</div>
       </div>
@@ -457,7 +530,7 @@ function openModal(fx){
     <div class="bg-gradient-to-r from-blue-950/60 to-emerald-950/40 border border-blue-800/40 rounded-xl p-4 mb-4">
       <div class="text-xs text-slate-400 mb-1">Prediksi Utama</div>
       <div class="text-2xl font-bold text-${best.color}-400">${best.k} · ${pct(best.v)}</div>
-      <div class="text-xs text-slate-400 mt-1">Confidence: ${fx.confidence.toUpperCase()} · Sumber: ${fx.sourceNote}</div>
+      <div class="text-xs text-slate-400 mt-1">Confidence: ${fx.confidence.toUpperCase()} · ${fx.sourceNote}</div>
     </div>
 
     <div class="grid grid-cols-3 gap-3 mb-4">
@@ -489,7 +562,7 @@ function openModal(fx){
             <div class="flex justify-between"><span class="text-slate-400">Draw</span><span class="metric-num font-semibold">${fx.odds.draw || '—'}</span></div>
             <div class="flex justify-between"><span class="text-slate-400">Away</span><span class="metric-num font-semibold">${fx.odds.away || '—'}</span></div>
           </div>
-        ` : `<div class="text-sm text-slate-500">Odds tidak tersedia</div>`}
+        ` : `<div class="text-sm text-slate-500">Tidak tersedia</div>`}
       </div>
     </div>
 
@@ -549,85 +622,106 @@ document.addEventListener('keydown', e => { if(e.key === 'Escape') closeModal();
 /* ============================================================
    MAIN FLOW
    ============================================================ */
-
 let fixturesData = [];
 
-function showError(msg){
-  $('error').classList.remove('hidden');
-  $('error').textContent = msg;
-}
-
-async function loadFixtures(){
-  const token = $('tokenInput').value.trim();
-  if(!token){ showError('Masukkan API token terlebih dahulu'); return; }
-  saveToken(token);
-
-  const days = +$('daysSelect').value || 3;
-  const from = new Date().toISOString().slice(0,10);
-  const to = new Date(Date.now() + days*86400000).toISOString().slice(0,10);
-
+async function loadFixtures(useDemo = false){
   $('loading').classList.remove('hidden');
   $('grid').classList.add('hidden');
   $('empty').classList.add('hidden');
   $('error').classList.add('hidden');
+  $('demoBanner').classList.add('hidden');
   $('status').classList.remove('hidden');
-  $('status').textContent = '⏳ Menarik fixture dari Sportmonks…';
-  $('lastUpdate').textContent = '';
+  $('statusText').textContent = 'Menarik fixture dari Sportmonks…';
+  $('refreshBtn').disabled = true;
 
-  try{
-    const fixtures = await smFetch(`/fixtures/between/${from}/${to}`, {
-      include: 'participants;league;predictions;odds',
-      per_page: 50
-    });
+  try {
+    if(useDemo) throw new Error('demo');
 
-    $('status').textContent = '🧮 Menghitung probabilitas Dixon-Coles + Monte Carlo fit…';
+    const days = +$('daysSelect').value || 3;
+    const from = new Date().toISOString().slice(0,10);
+    const to = new Date(Date.now() + days*86400000).toISOString().slice(0,10);
 
+    let fixtures;
+    // Try include variants — turun kualitas jika add-on tidak aktif
+    const includes = [
+      'participants;league;predictions;odds',
+      'participants;league;predictions',
+      'participants;league;odds',
+      'participants;league'
+    ];
+    let lastErr;
+    for(const inc of includes){
+      try {
+        fixtures = await smFetch(`/fixtures/between/${from}/${to}`, { include: inc, per_page: 50 });
+        if(Array.isArray(fixtures)) break;
+      } catch(e){
+        lastErr = e;
+        if(e.message.includes('Token')) throw e;
+      }
+    }
+    if(!fixtures) throw lastErr || new Error('Gagal ambil fixture');
+
+    $('statusText').textContent = 'Menghitung Dixon-Coles…';
     const now = new Date();
     const future = fixtures.filter(fx => new Date(fx.starting_at) > now);
-
     const processed = [];
     for(const fx of future){
-      const pred = predictFixture(fx);
-      if(pred) processed.push(pred);
-      if(processed.length % 8 === 0) await new Promise(r => setTimeout(r, 0));
+      const p = predictFixture(fx);
+      if(p) processed.push(p);
+      if(processed.length % 10 === 0) await new Promise(r => setTimeout(r, 0));
     }
-    processed.sort((a,b)=> new Date(a.starting_at) - new Date(b.starting_at));
+    processed.sort((a,b)=>{
+      const c = { high:0, medium:1, low:2 };
+      return c[a.confidence] - c[b.confidence] || new Date(a.starting_at) - new Date(b.starting_at);
+    });
     fixturesData = processed;
 
     $('loading').classList.add('hidden');
     $('status').classList.add('hidden');
     $('lastUpdate').textContent = '🕒 ' + new Date().toLocaleTimeString('id-ID');
-    $('refreshBtn').classList.remove('hidden');
+    $('refreshBtn').disabled = false;
 
     if(!processed.length){
       $('empty').classList.remove('hidden');
       return;
     }
-
-    $('grid').innerHTML = processed.map(renderCard).join('');
-    $('grid').classList.remove('hidden');
-
-    $('grid').querySelectorAll('[data-id]').forEach(el => {
-      el.addEventListener('click', () => {
-        const fx = fixturesData.find(f => f.id === +el.dataset.id);
-        if(fx) openModal(fx);
-      });
-    });
+    renderGrid(processed);
 
   } catch(e){
     console.error(e);
     $('loading').classList.add('hidden');
     $('status').classList.add('hidden');
-    showError(`❌ ${e.message}`);
+    $('refreshBtn').disabled = false;
+
+    // Demo fallback
+    $('demoBanner').classList.remove('hidden');
+    fixturesData = buildDemoFixtures();
+    renderGrid(fixturesData);
+    $('error').classList.remove('hidden');
+    $('error').innerHTML = `<div class="font-semibold mb-1">⚠️ API Error</div><div class="text-xs whitespace-pre-wrap">${(e.message||'').slice(0,400)}</div>`;
+    $('lastUpdate').textContent = '🕒 DEMO MODE';
   }
 }
 
-/* INIT */
-$('tokenInput').value = getToken();
-$('loadBtn').addEventListener('click', loadFixtures);
-$('refreshBtn').addEventListener('click', loadFixtures);
+function renderGrid(list){
+  $('grid').innerHTML = list.map(renderCard).join('');
+  $('grid').classList.remove('hidden');
+  $('grid').querySelectorAll('[data-id]').forEach(el => {
+    el.addEventListener('click', () => {
+      const fx = fixturesData.find(f => f.id === el.dataset.id || String(f.id) === el.dataset.id);
+      if(fx) openModal(fx);
+    });
+  });
+}
 
-if(getToken()) setTimeout(loadFixtures, 300);
+$('daysSelect').addEventListener('change', () => loadFixtures());
+$('refreshBtn').addEventListener('click', () => {
+  CACHE.clear();
+  loadFixtures();
+});
+
+// Auto-load
+loadFixtures();
 </script>
 </body>
 </html>
